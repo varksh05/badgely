@@ -365,7 +365,7 @@ export function homePage({ lending = false }: { lending?: boolean } = {}): strin
 
   return (
     head(
-      'Badgely.dev: modern README badges',
+      'Badgely.dev',
       'Modern SVG badges for your README. Light and dark aware, with a GitHub-style star button, icons, milestones and trends.',
       PAGE_CSS,
     ) +
