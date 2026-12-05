@@ -1,80 +1,59 @@
+<div align="center">
+
 # Badgely.dev
 
-Modern SVG badges for READMEs: soft chips with real icons, light/dark aware, with milestone sparkles, weekly star trends and a GitHub-style star button.
-TypeScript + [Hono](https://hono.dev); runs on Node or any edge runtime (Cloudflare Workers, Vercel, Deno, Bun).
+**README badges that look like they belong in 2026.**<br>
+Soft chips, real icons, light and dark mode. Paste a URL. Done.
 
-## Run
+[![Star on GitHub](https://badgely.dev/github/star/varksh05/badgely?animate)](https://github.com/varksh05/badgely)
+
+[![Stars](https://badgely.dev/github/stars/varksh05/badgely)](https://github.com/varksh05/badgely/stargazers)
+[![CI](https://badgely.dev/github/actions/varksh05/badgely/ci.yml)](https://github.com/varksh05/badgely/actions/workflows/ci.yml)
+[![License](https://badgely.dev/github/license/varksh05/badgely)](LICENSE)
+[![Last commit](https://badgely.dev/github/last-commit/varksh05/badgely)](https://github.com/varksh05/badgely/commits/main)
+
+**[Build a badge →](https://badgely.dev/builder)** · [Docs](https://badgely.dev/docs) · [badgely.dev](https://badgely.dev)
+
+</div>
+
+## Why Badgely
+
+- **Matches your reader's theme.** Every badge switches between light and dark on its own.
+- **Real icons.** 6,800+ icons and every Simple Icons brand logo, not just text.
+- **Five styles:** `soft`, `solid`, `mono`, `outline`, `neon`.
+- **Badges that feel alive.** Milestone sparkles, weekly star trends, a pulsing dot while CI runs.
+- **Zero setup.** No sign-up, no API key. Just an image URL.
+
+Every badge in this README is served by Badgely.dev.
+
+## Quick start
+
+```md
+[![Star on GitHub](https://badgely.dev/github/star/OWNER/REPO)](https://github.com/OWNER/REPO)
+```
+
+| Badge | URL | Looks like |
+| --- | --- | --- |
+| Star on GitHub | `/github/star/:owner/:repo` | ![Star on GitHub](https://badgely.dev/github/star/varksh05/badgely) |
+| Repo header star | `/github/button/:owner/:repo` | ![Star button](https://badgely.dev/github/button/varksh05/badgely) |
+| Repo card | `/github/repo/:owner/:repo` | ![Repo card](https://badgely.dev/github/repo/varksh05/badgely) |
+| CI status | `/github/actions/:owner/:repo/:file.yml` | ![CI](https://badgely.dev/github/actions/varksh05/badgely/ci.yml) |
+| npm version | `/npm/v/:package` | ![npm](https://badgely.dev/npm/v/badge-maker) |
+| Your own | `/badge/label-value-color?icon=heart` | ![Custom](https://badgely.dev/badge/made%20with-love-red?icon=heart) |
+
+Plus stars, forks, releases, license, contributors, downloads and more. Add `?style=`, `?color=`, `?icon=` or `?animate` to any badge. See [all badges and options](https://badgely.dev/docs).
+
+## Self-host
 
 ```bash
-npm install
-npm run dev          # http://localhost:8787 — home; /builder — badge builder; /docs — documentation
-npm test
+npm install && npm run dev     # http://localhost:8787
+npm run deploy:cf              # Cloudflare Workers
 ```
 
-Set `GITHUB_TOKEN` to lift GitHub's 60 requests/hour anonymous limit. The weekly star trend needs it too, and only works for repos the token's owner owns: GitHub hides the stargazer list from everyone else. On other repos `?trend` is simply left off.
-
-## Badges
-
-| Badge | Route |
-| --- | --- |
-| Star button (repo header) | `/github/button/:owner/:repo` |
-| Stars (+ `?trend`) | `/github/stars/:owner/:repo` |
-| Repo card: stars · forks · language | `/github/repo/:owner/:repo` |
-| Forks, watchers, license, release, last commit, contributors | `/github/{forks,watchers,license,release,last-commit,contributors}/:owner/:repo` |
-| Workflow status (pulses while running) | `/github/actions/:owner/:repo/:workflow.yml` |
-| npm version, downloads, types, node, license | `/npm/{v,dm,dw,types,node,license}/:package` (scoped OK) |
-| Your text | `/badge/label-value-color?icon=star` |
-| Your JSON | `/endpoint?url=https://…` (`{ "schemaVersion": 1, "label", "message", "color", "icon" }`) |
-
-## Options (any badge)
-
-`style` — `soft` (default), `solid`, `mono`, `outline`, `neon`
-`theme` — `auto` (default, follows the reader), `light`, `dark`
-`color`, `label`, `icon` (`star`, `check`, `tag`, `fork`, … or `none`), `logo` (any [Simple Icons](https://simpleicons.org) slug), `iconColor` (`brand` = logo color)
-`animate` — twinkling sparkles / pulsing live dot (respects reduced-motion)
-`sparkles=false`, `cacheSeconds`. Append `.json` to any path for the data.
-
-## Layout
-
-```
-src/render/   badge.ts (chip layout + 5 styles), button.ts (star button), icons.ts, text.ts + widths.json, color.ts, logos.ts
-src/services/ core.ts (cached fetch, formatters), github.ts, npm.ts, static.ts
-src/app.ts    routing, query options, caching headers, errors-as-badges
-src/page.ts   home + builder pages    src/docs.ts   docs page    src/ui.ts   shared site styles, nav, footer
-scripts/gen-widths.mjs   regenerates font metrics
-```
-
-Icons from [Lucide](https://lucide.dev) (ISC).
-
-## GitHub rate limits
-
-GitHub allows 60 API requests an hour without a token, so give the server one:
-`GITHUB_TOKEN` in `.env` (Node) or `wrangler secret put GITHUB_TOKEN` (Workers). A token
-with no scopes is enough. Several tokens, separated by commas, form a pool.
-
-Like shields.io, Badgely.dev can also pool tokens **lent by visitors**: create a GitHub OAuth
-app with the callback `https://<your-host>/github-auth/done`, then set `GITHUB_CLIENT_ID` and
-`GITHUB_CLIENT_SECRET`. A "Lend my token" button appears on the home page. Lent tokens have no
-scopes, at most 75% of each one's hourly quota is used, and a token that keeps failing (revoked)
-is dropped. They are stored in `.data/github-tokens.json` on Node (`GITHUB_TOKEN_FILE` to move it)
-or in a `TOKENS` KV namespace on Workers. `/github-auth/status` shows pool counts, never tokens.
-
-When GitHub still says no, badges fall back to the last value we saw (up to 7 days) instead of
-showing an error.
-
-## Icons
-
-`?icon=` accepts our built-ins or any of the 6,800+ free [Hugeicons](https://hugeicons.com) (MIT) by
-name, e.g. `?icon=rocket-01`; prefix `hi:` to prefer Hugeicons on a name clash. The icon data is
-generated into `src/render/hugeicons.json` by `node scripts/gen-hugeicons.mjs`.
+TypeScript + [Hono](https://hono.dev); runs on Node, Cloudflare Workers, Vercel, Deno or Bun. Set `GITHUB_TOKEN` to raise GitHub's rate limit. Details are in the [docs](https://badgely.dev/docs).
 
 ## Credits
 
-Badgely.dev is made by a fan of [Shields.io](https://shields.io) ♥. Shields has served the badges on
-most open-source READMEs for over a decade, and this project stands on its shoulders: the routes,
-endpoint JSON format, caching approach and the GitHub token pool follow its open-source code. The
-token pool (`src/services/token-pool.ts`) is ported from Shields and used under the Apache License
-2.0; see [licenses/shields-APACHE-2.0.txt](licenses/shields-APACHE-2.0.txt). The visual design is
-our own. If you need a badge we don't have, use shields.io: it almost certainly has it.
+Built by a fan of [Shields.io](https://shields.io) ♥. The routes, endpoint format and GitHub token pool follow Shields' open-source code; the token pool is ported under the Apache License 2.0 ([license](licenses/shields-APACHE-2.0.txt)). Need a badge we don't have? Shields almost certainly has it, and you can [sponsor Shields](https://opencollective.com/shields).
 
-Shields is run by volunteers. If Badgely.dev helps you, please [sponsor Shields on Open Collective](https://opencollective.com/shields).
+Icons: [Lucide](https://lucide.dev) (ISC) and [Hugeicons](https://hugeicons.com) (MIT). Badgely.dev is [MIT licensed](LICENSE).
