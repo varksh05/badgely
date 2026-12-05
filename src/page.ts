@@ -3,7 +3,7 @@
 
 import { NAMED_COLORS } from './render/color.js'
 import { ICONS, type Glyph } from './render/icons.js'
-import { head, ICON_HEART, ICON_SHIELDS, SHIELDS_LOGO, SHIELDS_REPO, SHIELDS_SPONSOR, SHIELDS_URL, ICON_ARROW, ICON_BOOK, ICON_COPY, ICON_GITHUB, ICON_STAR, REPO_URL, siteFooter, topbar, TOPBAR_SCRIPT } from './ui.js'
+import { head, ICON_HEART, ICON_SHIELDS, SHIELDS_LOGO, SHIELDS_REPO, SHIELDS_SPONSOR, SHIELDS_URL, ICON_ARROW, ICON_BOOK, ICON_COPY, ICON_GITHUB, ICON_STAR, REPO_URL, themedBadge, siteFooter, topbar } from './ui.js'
 
 const DEMO = 'badges/shields'
 
@@ -241,7 +241,7 @@ const PAGE_CSS = /* css */ `
   .support .btn.sponsor { height: 42px; font-weight: 600; color: #fff; border-color: transparent; background: #e5484d; }
   .support .btn.sponsor svg { color: #fff; }
   .support .btn.sponsor:hover { background: #d93d42; }
-  .support-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .support-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .thanks .side { display: grid; gap: 14px; }
   .thanks .eyebrow { margin: 0; font-size: 14px; font-weight: 500; color: var(--accent); }
   .thanks h2 { margin: 4px 0 0; font-size: clamp(22px, 3vw, 26px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
@@ -446,7 +446,7 @@ ${topbar('home')}
           <a class="btn sponsor" href="${SHIELDS_SPONSOR}" target="_blank" rel="noreferrer noopener">${ICON_HEART} Sponsor Shields</a>
           <div class="support-links">
             <a class="btn" href="${SHIELDS_URL}" target="_blank" rel="noreferrer noopener">${ICON_SHIELDS} shields.io</a>
-            <a class="btn" href="${SHIELDS_REPO}" target="_blank" rel="noreferrer noopener">${ICON_GITHUB} badges/shields</a>
+            <a class="btn badge-btn" href="${SHIELDS_REPO}" target="_blank" rel="noreferrer noopener">${themedBadge('/github/button/badges/shields', 'badges/shields on GitHub', 28)}</a>
           </div>
         </div>
         ${
@@ -484,7 +484,6 @@ ${siteFooter()}
   });
 
 })();
-${TOPBAR_SCRIPT}
 </script>
 </body>
 </html>`
@@ -1013,7 +1012,6 @@ ${siteFooter()}
   $('form').addEventListener('change', render);
   render();
 })();
-${TOPBAR_SCRIPT}
 </script>
 </body>
 </html>`

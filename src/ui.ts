@@ -84,15 +84,14 @@ export const BASE_CSS = /* css */ `
   .navlink { color: var(--muted); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; transition: color .15s; }
   .navlink:hover, .navlink[aria-current="page"] { color: var(--ink); }
   .spacer { flex: 1; }
-  .gh { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; text-decoration: none;
-    padding: 6px 8px; border-radius: 8px; transition: background .15s, color .15s; }
-  .gh:hover { background: var(--hover); color: var(--ink); }
-  .gh .count { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
-  .gh .count svg { color: #f59e0b; width: 13px; height: 13px; }
+  /* The navbar's GitHub link is our own /github/button badge (see themedBadge). */
+  .gh-badge { display: inline-flex; border-radius: 8px; transition: opacity .15s; }
+  .gh-badge:hover { opacity: .8; }
+  .gh-badge img { display: block; height: 30px; width: auto; }
   /* Phones: logo + menu button; links, GitHub and the theme switch move into a drop-down (like neramjs) */
   .menu-btn, .m-menu { display: none; }
   @media (max-width: 639px) {
-    .topbar nav > .navlink, .topbar nav > .theme-toggle, .topbar nav > .gh { display: none; }
+    .topbar nav > .navlink, .topbar nav > .theme-toggle, .topbar nav > .gh-badge { display: none; }
     .menu-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; padding: 0; border: 0;
       border-radius: 8px; background: none; color: var(--ink); cursor: pointer; }
     .menu-btn:hover { background: var(--hover); }
@@ -107,7 +106,6 @@ export const BASE_CSS = /* css */ `
     .m-link[aria-current="page"] { color: var(--accent); }
     .m-link[aria-current="page"] svg { color: var(--accent); }
     .m-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
-    .m-row .gh { margin-left: -8px; }
   }
 
   /* Buttons */
@@ -149,18 +147,20 @@ export const BASE_CSS = /* css */ `
   .foot-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 40px; padding: 48px 0 36px; }
   .foot-brand .brand { color: var(--ink); }
   .foot-brand p { margin: 12px 0 18px; max-width: 32ch; line-height: 1.55; }
-  /* The footer star button is our own /github/star badge. An <img> can't see the site's
-     theme switch, so both themes are loaded and CSS shows the one that matches.
-     Bump the v= in their URLs after changing the badge's look, so browsers drop cached copies. */
   .foot-badge { display: inline-flex; border-radius: 8px; transition: opacity .15s; }
   .foot-badge:hover { opacity: .8; }
   .foot-badge img { display: block; height: 37px; width: auto; }
-  .foot-badge .dk { display: none; }
-  :root[data-theme="dark"] .foot-badge .lt { display: none; }
-  :root[data-theme="dark"] .foot-badge .dk { display: block; }
+  /* Our own badges on the site: an <img> can't see the site's theme switch, so both themes
+     are loaded (see themedBadge) and CSS shows the one that matches. */
+  /* A button that holds one of our badges instead of an icon and text. */
+  .btn.badge-btn { padding-top: 0; padding-bottom: 0; min-height: 48px; }
+  .btn.badge-btn img { display: block; height: 28px; width: auto; }
+  .tb-dk { display: none !important; }
+  :root[data-theme="dark"] .tb-lt { display: none !important; }
+  :root[data-theme="dark"] .tb-dk { display: block !important; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .foot-badge .lt { display: none; }
-    :root:not([data-theme="light"]) .foot-badge .dk { display: block; }
+    :root:not([data-theme="light"]) .tb-lt { display: none !important; }
+    :root:not([data-theme="light"]) .tb-dk { display: block !important; }
   }
   .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .foot-cols div { display: grid; gap: 10px; align-content: start; }
@@ -193,23 +193,35 @@ const THEME_TOGGLE = `<div class="theme-toggle" role="group" aria-label="Color t
 const ICON_SLIDERS = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`
 const ICON_CHEVRON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
 
+/**
+ * One of our own badges, as used on the site itself: a light and a dark copy, with CSS
+ * (.tb-lt / .tb-dk) showing the one that matches the site's theme switch.
+ * Bump BADGE_V after changing a badge's look, so browsers drop cached copies.
+ */
+const BADGE_V = 4
+export function themedBadge(path: string, alt: string, height: number): string {
+  const img = (t: string) =>
+    `<img class="tb-${t === 'light' ? 'lt' : 'dk'}" src="${path}?theme=${t}&amp;v=${BADGE_V}" alt="${alt}" height="${height}">`
+  return img('light') + img('dark')
+}
+
 export function topbar(active: 'home' | 'builder' | 'docs' = 'home'): string {
   const cur = (k: string) => (k === active ? ' aria-current="page"' : '')
-  const gh = (count: string) =>
-    `<a class="gh" href="${REPO_URL}" target="_blank" rel="noreferrer noopener">${ICON_GITHUB}<span class="repo">varksh05/badgely</span><span class="count" ${count} hidden>${ICON_STAR}<span></span></span></a>`
+  const gh = () =>
+    `<a class="gh-badge" href="${REPO_URL}" target="_blank" rel="noreferrer noopener">${themedBadge('/github/button/varksh05/badgely', 'varksh05/badgely on GitHub', 30)}</a>`
   return `<header class="topbar"><div class="wrap"><nav aria-label="Main">
   <a class="brand" href="/">${BRAND_STAR}<span>Badgely<span class="tld">.dev</span></span></a>
   <a class="navlink" href="/builder"${cur('builder')}>Builder</a>
   <a class="navlink" href="/docs"${cur('docs')}>Docs</a>
   <span class="spacer"></span>
   ${THEME_TOGGLE}
-  ${gh('id="gh-stars"')}
+  ${gh()}
   <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="m-menu" aria-label="Menu">${ICON_CHEVRON}</button>
 </nav></div>
 <div class="m-menu" id="m-menu"><div class="wrap">
   <a class="m-link" href="/builder"${cur('builder')}>${ICON_SLIDERS}Builder</a>
   <a class="m-link" href="/docs"${cur('docs')}>${ICON_BOOK}Docs</a>
-  <div class="m-row">${gh('data-stars')}${THEME_TOGGLE}</div>
+  <div class="m-row">${gh()}${THEME_TOGGLE}</div>
 </div></div></header>`
 }
 
@@ -226,7 +238,7 @@ export function siteFooter(): string {
     <div class="foot-brand">
       <a class="brand" href="/">${BRAND_STAR}<span>Badgely<span class="tld">.dev</span></span></a>
       <p>Modern README badges that follow your reader’s theme. One URL, no sign-up.</p>
-      <a class="foot-badge" href="${REPO_URL}" ${ext}><img class="lt" src="/github/star/varksh05/badgely?theme=light&amp;v=4" alt="Star on GitHub" height="37"><img class="dk" src="/github/star/varksh05/badgely?theme=dark&amp;v=4" alt="Star on GitHub" height="37"></a>
+      <a class="foot-badge" href="${REPO_URL}" ${ext}>${themedBadge('/github/star/varksh05/badgely', 'Star on GitHub', 37)}</a>
     </div>
     <nav class="foot-cols" aria-label="Footer">
       <div><h4>Product</h4><a href="/builder">Builder</a><a href="/#features">Features</a><a href="/docs#styles">Styles</a></div>
@@ -257,8 +269,6 @@ document.addEventListener('click',function(ev){var m=ev.target.closest&&ev.targe
 document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var h=document.querySelector('.topbar.open');if(h){h.classList.remove('open');h.querySelector('[data-menu-toggle]').setAttribute('aria-expanded','false')}});
 mq.addEventListener&&mq.addEventListener('change',sync);document.addEventListener('DOMContentLoaded',sync)})();`
 
-/** Fills in the repo's star count in the top bar, from our own JSON endpoint (cached server-side). */
-export const TOPBAR_SCRIPT = `(function(){var els=document.querySelectorAll('#gh-stars,[data-stars]');if(!els.length)return;fetch('/github/stars/varksh05/badgely.json').then(function(r){return r.json()}).then(function(d){if(d&&d.label==='stars'&&d.message){els.forEach(function(el){el.lastChild.textContent=d.message;el.hidden=false})}}).catch(function(){})})();`
 
 export function head(title: string, description: string, css: string): string {
   return `<!doctype html>

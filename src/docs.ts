@@ -1,4 +1,4 @@
-import { head, ICON_ARROW, ICON_GITHUB, ICON_HEART, ICON_SHIELDS, SHIELDS_REPO, SHIELDS_SPONSOR, SHIELDS_URL, REPO_URL, siteFooter, topbar, TOPBAR_SCRIPT } from './ui.js'
+import { head, ICON_ARROW, ICON_GITHUB, ICON_HEART, ICON_SHIELDS, SHIELDS_REPO, SHIELDS_SPONSOR, SHIELDS_URL, REPO_URL, siteFooter, themedBadge, topbar } from './ui.js'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -285,7 +285,7 @@ If Badgely.dev helps you, consider sponsoring them.</p>
 <p class="links">
   <a class="btn sponsor" href="${SHIELDS_SPONSOR}">${ICON_HEART} Sponsor Shields</a>
   <a class="btn" href="${SHIELDS_URL}">${ICON_SHIELDS} shields.io</a>
-  <a class="btn" href="${SHIELDS_REPO}">${ICON_GITHUB} badges/shields</a>
+  <a class="btn badge-btn" href="${SHIELDS_REPO}">${themedBadge('/github/button/badges/shields', 'badges/shields on GitHub', 28)}</a>
 </p>`,
   },
 ]
@@ -417,7 +417,6 @@ ${siteFooter()}
   document.querySelectorAll('.doc section').forEach(function (s) { io.observe(s); });
   mark(location.hash.slice(1) || 'quick-start');
 })();
-${TOPBAR_SCRIPT}
 </script>
 </body>
 </html>`
