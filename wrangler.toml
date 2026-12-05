@@ -3,6 +3,9 @@ main = "src/worker.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Serve the Worker on badgely.dev (Cloudflare creates the DNS record and certificate).
+routes = [{ pattern = "badgely.dev", custom_domain = true }]
+
 # Set with: wrangler secret put GITHUB_TOKEN
 # Optional token lending (see README): wrangler secret put GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET,
 # and a KV namespace for lent tokens:

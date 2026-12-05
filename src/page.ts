@@ -40,7 +40,7 @@ const PAGE_CSS = /* css */ `
   .hero-copy { min-width: 0; }
   .pill { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 4px 12px; border: 1px solid var(--line);
     border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 14px; }
-  .pill svg { color: var(--accent); width: 14px; height: 14px; }
+  .pill svg { color: var(--star); width: 14px; height: 14px; }
   .hero h1 { margin: 0; font-size: clamp(36px, 5.2vw, 50px); font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; }
   .lead { margin: 20px 0 0; max-width: 36rem; color: var(--muted); font-size: 18px; line-height: 1.6; }
   .actions { margin-top: 32px; display: grid; gap: 12px; width: fit-content; max-width: 100%; }
@@ -302,6 +302,7 @@ const PAGE_CSS = /* css */ `
 // Icons shown next to each choice in the builder's selects (Lucide, ISC).
 const OPTION_ICONS: Record<string, Glyph> = {
   'github/button': { mode: 'stroke', body: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M7 6h.01"/>' },
+  'github/star': { mode: 'stroke', body: '<rect width="20" height="12" x="2" y="6" rx="3"/><path d="M14 6v12"/>' },
   'github/stars': { mode: 'stroke', body: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/>' },
   'github/repo': { mode: 'stroke', body: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>' },
   'github/forks': ICONS.fork,
@@ -377,7 +378,7 @@ ${topbar('home')}
     <div class="hero-copy">
       <p class="pill">${ICON_STAR}<span>Open-source README badges</span></p>
       <h1>Badges that fit your README. <span class="accent">One URL.</span></h1>
-      <p class="lead">A GitHub-style star button, stats chips with real icons, and five styles that switch with your reader’s light or dark theme. No sign-up, no API key.</p>
+      <p class="lead">A GitHub-style star button and stats chips with real icons, in five styles that follow your reader’s light or dark theme. Free, with no sign-up and no API key.</p>
       <div class="actions">
         <div class="buttons">
           <a class="btn primary" href="/builder">Build a badge ${ICON_ARROW}</a>
@@ -511,6 +512,7 @@ ${topbar('builder')}
         <div class="dd"><select id="source" aria-label="Badge" tabindex="-1">
           <optgroup label="GitHub">
             <option value="github/button">Star button (repo header)</option>
+            <option value="github/star">Star on GitHub button</option>
             <option value="github/stars">Stars</option>
             <option value="github/repo">Repo card</option>
             <option value="github/forks">Forks</option>
@@ -668,9 +670,12 @@ ${siteFooter()}
     return /^([0-9a-f]{3}|[0-9a-f]{6})$/.test(hex) ? hex : '';
   }
 
+  // The star buttons have their own look: no style picker or ?style=.
+  function isButton(src) { return src === 'github/button' || src === 'github/star'; }
+
   function url(style, theme) {
     var p = path(), params = [];
-    if (style && style !== 'soft' && val('source') !== 'github/button') params.push('style=' + style);
+    if (style && style !== 'soft' && !isButton(val('source'))) params.push('style=' + style);
     if (theme) params.push('theme=' + theme);
     if (val('source') === 'github/stars' && $('t-trend').checked) params.push('trend');
     if ($('t-animate').checked) params.push('animate');
@@ -686,7 +691,7 @@ ${siteFooter()}
   // README mockup: the chosen badge plus two static companions, in the mockup's theme.
   function renderReadme(src) {
     var theme = state.md;
-    var look = src === 'github/button' ? 'soft' : state.style;
+    var look = isButton(src) ? 'soft' : state.style;
     var extra = '?theme=' + theme + (look !== 'soft' ? '&style=' + look : '');
     var row = $('md-badges');
     row.textContent = '';
@@ -713,8 +718,8 @@ ${siteFooter()}
     $('pv-dark').src = url(state.style, 'dark');
     $('pv-light').alt = $('pv-dark').alt = altText();
     document.querySelectorAll('.style img').forEach(function (i) { i.src = url(i.getAttribute('data-style')); });
-    // The star button has one look, so the style picker doesn't apply to it.
-    $('styles').classList.toggle('hidden', src === 'github/button');
+    // The star buttons have one look, so the style picker doesn't apply to it.
+    $('styles').classList.toggle('hidden', isButton(src));
     var main = url(state.style);
     renderReadme(src);
     $('out').textContent = state.fmt === 'md' ? '![' + altText() + '](' + main + ')'

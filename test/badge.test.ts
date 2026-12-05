@@ -304,3 +304,21 @@ describe('star button color', () => {
     expect(pink).not.toContain('#e3a008')
   })
 })
+
+describe('Star on GitHub button', () => {
+  it('draws one box with the text, a divider, and the count', () => {
+    const svg = renderButton({ title: 'Star on GitHub', mark: ICONS.star, count: '1.2k', split: true, theme: 'light' })
+    expect(svg).toContain('>Star on GitHub</text>')
+    expect(svg).toContain('class="dv"')
+    expect(svg).toContain('>1.2k</text>')
+    expect(svg.match(/class="bb"/g)).toHaveLength(1)
+    expect(svg).toContain('fill:#ffffff')
+  })
+
+  it('looks different from the repo header button', () => {
+    const a = renderButton({ title: 'x', count: '1', split: true })
+    const b = renderButton({ title: 'x', count: '1' })
+    expect(a).not.toEqual(b)
+    expect(b).not.toContain('class="dv"')
+  })
+})

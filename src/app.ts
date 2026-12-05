@@ -72,7 +72,7 @@ function respond(c: Context, data: BadgeData, q: URLSearchParams, format: 'svg' 
   const themeValue: Theme = theme === 'light' || theme === 'dark' ? theme : 'auto'
   const showSparkles = q.get('sparkles') !== 'false'
 
-  if (data.layout === 'button') {
+  if (data.layout === 'button' || data.layout === 'star') {
     c.header('content-type', 'image/svg+xml; charset=utf-8')
     c.header('x-content-type-options', 'nosniff')
     c.header('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'")
@@ -88,6 +88,7 @@ function respond(c: Context, data: BadgeData, q: URLSearchParams, format: 'svg' 
         sparkles: showSparkles ? data.sparkles : 0,
         theme: themeValue,
         animate: truthy(q.get('animate')),
+        split: data.layout === 'star',
       }),
     )
   }
