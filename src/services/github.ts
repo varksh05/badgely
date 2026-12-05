@@ -1,9 +1,9 @@
+import { githubAuth } from './github-auth.js'
 import { age, BadgeError, fetchJson, metric, milestone, version, type Env, type Handler } from './core.js'
 
-function api(path: string, env: Env, ttl = 600, accept = 'application/vnd.github+json') {
+async function api(path: string, env: Env, ttl = 600, accept = 'application/vnd.github+json'): Promise<any> {
   const headers: Record<string, string> = { accept, 'x-github-api-version': '2022-11-28' }
-  if (env.GITHUB_TOKEN) headers.authorization = `Bearer ${env.GITHUB_TOKEN}`
-  return fetchJson(`https://api.github.com${path}`, { headers, ttl })
+  return fetchJson(`https://api.github.com${path}`, { headers, ttl, auth: await githubAuth(env) })
 }
 
 const repo = (p: Record<string, string>) => `/repos/${encodeURIComponent(p.owner)}/${encodeURIComponent(p.repo)}`
@@ -82,11 +82,20 @@ export const github: Record<string, Handler> = {
   },
 
   '/github/release/:owner/:repo': async (p, q, env) => {
-    const list = q.has('include_prereleases')
-      ? await api(`${repo(p)}/releases?per_page=1`, env)
-      : [await api(`${repo(p)}/releases/latest`, env)]
-    if (!list[0]) throw new BadgeError('no releases', 'not found')
-    return { label: 'release', ...version(list[0].tag_name), icon: 'tag' }
+    let list: any[] = []
+    try {
+      list = q.has('include_prereleases')
+        ? await api(`${repo(p)}/releases?per_page=1`, env)
+        : [await api(`${repo(p)}/releases/latest`, env)]
+    } catch (err) {
+      if (!(err instanceof BadgeError && err.kind === 'not found')) throw err
+    }
+    if (list[0]) return { label: 'release', ...version(list[0].tag_name), icon: 'tag' }
+    // No GitHub releases (some projects, Shields included, only push tags): show the newest tag.
+    const tags = await api(`${repo(p)}/tags?per_page=1`, env)
+    if (!tags[0]) throw new BadgeError('no releases or tags', 'not found')
+    const tag: string = tags[0].name
+    return { label: 'release', message: version(tag).message, color: /^v?\d/.test(tag) ? version(tag).color : 'blue', icon: 'tag' }
   },
 
   '/github/last-commit/:owner/:repo': async (p, q, env) => {

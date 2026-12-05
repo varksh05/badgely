@@ -18,6 +18,13 @@ export function parseStaticPath(spec: string): BadgeData {
 }
 
 export const staticBadges: Record<string, Handler> = {
+  // A star button with your own text: /button?repo=owner/name&count=12k
+  '/button': async (_p, q) => ({
+    layout: 'button',
+    title: (q.get('repo') ?? '').slice(0, 80),
+    message: (q.get('count') ?? '0').slice(0, 12),
+    logo: 'github',
+  }),
   '/badge/:spec': async (p) => parseStaticPath(p.spec),
   // /badge?label=..&message=..&color=..
   '/badge': async (_p, q) => {

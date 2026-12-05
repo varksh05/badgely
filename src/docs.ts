@@ -1,4 +1,4 @@
-import { head, siteFooter, topbar, TOPBAR_SCRIPT } from './ui.js'
+import { head, ICON_ARROW, ICON_GITHUB, ICON_HEART, ICON_SHIELDS, SHIELDS_REPO, SHIELDS_SPONSOR, SHIELDS_URL, REPO_URL, siteFooter, topbar, TOPBAR_SCRIPT } from './ui.js'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -9,15 +9,17 @@ const badge = (url: string, alt: string, h = 22) => `<img src="${esc(url)}" alt=
 
 /** A table that becomes stacked cards on phones (each cell labelled from its header). */
 function table(headers: string[], rows: string[][], cls = ''): string {
-  const head = headers.map((h) => `<th scope="col">${h}</th>`).join('')
+  const th = headers.map((h) => `<th scope="col">${h}</th>`).join('')
   const body = rows
     // One wrapper per cell keeps mixed text + code together when cells become grids on phones.
     .map((r) => `<tr>${r.map((cell, i) => `<td data-label="${esc(headers[i].replace(/<[^>]+>/g, ''))}"><div class="cell">${cell}</div></td>`).join('')}</tr>`)
     .join('')
-  return `<div class="table ${cls}"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
+  return `<div class="table ${cls}"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`
 }
 
-const R = 'honojs/hono' // example repo used throughout
+const callout = (html: string) => `<div class="callout">${html}</div>`
+
+const R = 'badges/shields' // example repo used throughout
 
 // ---------------------------------------------------------------------------
 // Content
@@ -28,16 +30,16 @@ const SECTIONS: { id: string; title: string; html: string }[] = [
     title: 'Quick start',
     html: `
 <p>Every badge is an image URL. Pick one, paste it into your README, done. No sign-up, no API key.</p>
-<pre><code>![Stars](https://githubstar.io/github/button/OWNER/REPO)</code></pre>
+<pre><code>![Stars](https://badgely.dev/github/button/OWNER/REPO)</code></pre>
 <p>That renders the repo header button:</p>
 <p class="demo">${badge(`/github/button/${R}`, 'Star button', 30)}</p>
-<p>Prefer to click around? The <a href="/#build">builder</a> writes the URL for you and previews it in a README.</p>`,
+<p>Prefer to click around? The <a href="/builder">builder</a> writes the URL for you and previews it in a README.</p>`,
   },
   {
     id: 'badges',
     title: 'Badges',
     html: `
-<p>Replace <code>:owner</code>, <code>:repo</code> and <code>:package</code> with your own. Scoped npm packages work as-is (<code>@scope/name</code>).</p>
+<p>Replace ${c(':owner')}, ${c(':repo')} and ${c(':package')} with your own. Scoped npm packages work as-is (${c('@scope/name')}).</p>
 <h3>GitHub</h3>
 ${table(
   ['Badge', 'Path', 'Example'],
@@ -59,12 +61,12 @@ ${table(
 ${table(
   ['Badge', 'Path', 'Example'],
   [
-    ['Version', c('/npm/v/:package'), badge('/npm/v/hono', 'npm version')],
-    ['Downloads / month', c('/npm/dm/:package'), badge('/npm/dm/hono', 'Downloads per month')],
-    ['Downloads / week', c('/npm/dw/:package'), badge('/npm/dw/hono', 'Downloads per week')],
-    ['TypeScript types', c('/npm/types/:package'), badge('/npm/types/hono', 'Types')],
-    ['Node version', c('/npm/node/:package'), badge('/npm/node/hono', 'Node')],
-    ['License', c('/npm/license/:package'), badge('/npm/license/hono', 'License')],
+    ['Version', c('/npm/v/:package'), badge('/npm/v/badge-maker', 'npm version')],
+    ['Downloads / month', c('/npm/dm/:package'), badge('/npm/dm/badge-maker', 'Downloads per month')],
+    ['Downloads / week', c('/npm/dw/:package'), badge('/npm/dw/badge-maker', 'Downloads per week')],
+    ['TypeScript types', c('/npm/types/:package'), badge('/npm/types/badge-maker', 'Types')],
+    ['Node version', c('/npm/node/:package'), badge('/npm/node/badge-maker', 'Node')],
+    ['License', c('/npm/license/:package'), badge('/npm/license/badge-maker', 'License')],
   ],
   'badges',
 )}
@@ -75,7 +77,7 @@ Releases skip pre-releases unless you add ${c('?include_prereleases')}. npm vers
     id: 'styles',
     title: 'Styles',
     html: `
-<p>Add ${c('?style=')} to any badge. Each style has light and dark colors built in.</p>
+<p>Add ${c('?style=')} to any badge. Each style has light and dark colors built in, and switches with the reader’s theme.</p>
 ${table(
   ['Style', 'Light', 'Dark', 'Feels like'],
   (
@@ -94,7 +96,7 @@ ${table(
   ]),
   'styles',
 )}
-<p class="note">Old names from other badge services (${c('flat')}, ${c('plastic')}, ${c('for-the-badge')}…) still work and map to the closest style.</p>`,
+<p class="note">Style names from other badge services (${c('flat')}, ${c('plastic')}, ${c('for-the-badge')}…) still work and map to the closest style.</p>`,
   },
   {
     id: 'options',
@@ -106,20 +108,42 @@ ${table(
   [
     [c('style'), 'soft · solid · mono · outline · neon', c('soft'), 'The look of the chip.'],
     [c('theme'), 'auto · light · dark', c('auto'), 'auto follows the reader’s system theme. Force one if your page has a fixed background.'],
-    [c('color'), 'name, hex, rgb(), hsl()', 'per badge', 'Accent color. Names: green, blue, red, orange, yellow, purple, pink, gold, teal, indigo, slate…'],
+    [c('color'), 'name, hex, rgb(), hsl()', 'per badge', 'Accent color. Status: brightgreen, green, yellowgreen, yellow, orange, red. Colors: blue, sky, cyan, teal, emerald, lime, gold, amber, rose, pink, fuchsia, purple, violet, indigo, brown. Neutral: slate, grey, lightgrey, black. Or any hex, e.g. ' + c('color=ff6600') + '. On the star button it recolors the star, which is gold by default.'],
     [c('label'), 'any text, or empty', 'per badge', 'Replace the label. On the star button it replaces the repo name; ' + c('label=') + ' hides it.'],
-    [c('icon'), 'star, fork, tag, check, x, dot, package, download, users, history, scale, eye, circle, none', 'per badge', 'Swap the icon, or remove it.'],
-    [c('logo'), 'any Simple Icons slug', '—', 'Use a brand logo instead, e.g. ' + c('logo=rust') + '.'],
+    [c('icon'), 'a built-in name, any Hugeicons name, or ' + c('none'), 'per badge', 'Swap the icon, or remove it. On the star button it swaps the star. See Icons below.'],
+    [c('logo'), 'any Simple Icons slug', '—', 'Use a brand logo instead, e.g. ' + c('logo=rust') + '. On the star button it swaps the GitHub mark.'],
     [c('iconColor'), 'color, or ' + c('brand'), 'accent', c('brand') + ' paints a logo in its official color.'],
-    [c('animate'), 'flag', 'off', 'Sparkles twinkle and live dots pulse. Respects reduced-motion settings.'],
+    [c('animate'), 'flag', 'off', 'A light sweep and an icon pop every few seconds; sparkles twinkle and live dots pulse. Turns itself off for readers who prefer reduced motion.'],
     [c('sparkles'), c('false'), 'on', 'Hide the milestone sparkles.'],
-    [c('trend'), 'flag (stars only)', 'off', 'Adds a “+N/wk” chip with stars gained this week.'],
+    [c('trend'), 'flag (stars only)', 'off', 'Adds a “+N/wk” chip with stars gained this week. Your own repos only (see Extras).'],
     [c('delta'), 'short text', '—', 'Your own trend chip, e.g. ' + c('delta=+12%') + '. Pair with ' + c('deltaColor') + '.'],
     [c('cacheSeconds'), 'number', '300', 'Ask for longer caching (up to a day).'],
   ],
   'options',
 )}
-<pre><code>/github/stars/${R}?style=neon&amp;animate&amp;trend</code></pre>`,
+<pre><code>/github/stars/${R}?style=neon&amp;animate</code></pre>`,
+  },
+  {
+    id: 'icons',
+    title: 'Icons',
+    html: `
+<p>${c('?icon=')} takes any of the <b>6,800+ free icons from <a href="https://hugeicons.com">Hugeicons</a></b> by name, plus our 13 built-ins.
+Find names in the builder’s icon picker (type to search) or on hugeicons.com.</p>
+<p class="demo">${badge('/badge/launch-today-violet?icon=rocket-01', 'rocket-01')} ${badge('/badge/coffee-fuelled-brown?icon=coffee-01', 'coffee-01')} ${badge('/badge/hot-new-red?icon=fire&style=outline', 'fire')} ${badge('/badge/tests-passing-green?icon=test-tube&style=solid', 'test-tube')}</p>
+<pre><code>/badge/launch-today-violet?icon=rocket-01
+/github/stars/${R}?icon=favourite</code></pre>
+${table(
+  ['You write', 'It finds'],
+  [
+    [c('icon=star'), 'the built-in star (built-ins win a name clash)'],
+    [c('icon=hi:star'), 'the Hugeicons star'],
+    [c('icon=Rocket01') + ', ' + c('icon=rocket_01'), c('rocket-01') + ': case, dashes and underscores don’t matter'],
+    [c('logo=rust'), 'a brand logo from Simple Icons instead'],
+  ],
+  'compact',
+)}
+<p class="note">${c('/icons')} lists every name as JSON, and ${c('/icon/NAME.svg')} returns one icon on its own.
+Hugeicons free icons are MIT licensed.</p>`,
   },
   {
     id: 'extras',
@@ -129,12 +153,15 @@ ${table(
   ['Extra', 'Example', 'How'],
   [
     ['Milestone sparkles', badge('/badge/stars-120k-gold?icon=star', 'Sparkles'), 'Automatic on star badges: one sparkle at 1k, two at 10k, three at 100k.'],
-    ['Weekly trend', badge('/badge/stars-2.4k-gold?icon=star&delta=%2B120%2Fwk', 'Trend'), c('?trend') + ' on the stars badge. Needs a GitHub token on the server.'],
+    ['Animation', badge('/badge/stars-12k-gold?icon=star&animate', 'Animated'), c('?animate') + ' on any badge: a sweep of light and a small icon pop.'],
+    ['Weekly trend', badge('/badge/stars-2.4k-gold?icon=star&delta=%2B120%2Fwk', 'Trend'), c('?trend') + ' on the stars badge.'],
     ['Repo card', badge(`/github/repo/${R}`, 'Repo card'), 'Stars, forks and language in one chip: ' + c('/github/repo/:owner/:repo') + '.'],
     ['Live dot', badge('/badge/build-running-yellow?icon=dot&animate', 'Running'), 'Workflow badges pulse while a run is in progress.'],
   ],
   'badges',
-)}`,
+)}
+${callout(`<b>About the weekly trend.</b> GitHub only shows a repo’s stargazer list to its owner, so ${c('?trend')} works for repos
+owned by the server’s token holder. Everywhere else the chip is simply left off; the badge still works.`)}`,
   },
   {
     id: 'custom',
@@ -154,6 +181,9 @@ ${table(
 <p class="demo">${badge('/badge/made_with-love-pink?icon=star', 'made with love')} ${badge('/badge/status-v2--beta-orange?icon=tag&style=outline', 'v2-beta')}</p>
 <pre><code>/badge/made_with-love-pink?icon=star
 /badge/status-v2--beta-orange?icon=tag&amp;style=outline</code></pre>
+<h3>A star button with your own text</h3>
+<p>${c('/button?repo=OWNER/NAME&count=12k')} draws the star button without calling GitHub.</p>
+<p class="demo">${badge('/button?repo=you/your-repo&count=12k', 'Static star button', 30)}</p>
 <h3>From your own JSON</h3>
 <p>Host a small JSON file anywhere (a gist, your API, a CI artifact) and point ${c('/endpoint?url=')} at it. It must be public ${c('https')}.</p>
 <pre><code>{
@@ -176,7 +206,7 @@ ${table(
   ],
   'compact',
 )}
-<p class="note">The format matches the common badge endpoint schema, so endpoints you already have keep working.</p>`,
+<p class="note">The format is the same endpoint schema shields.io uses, so endpoints you already have keep working.</p>`,
   },
   {
     id: 'json',
@@ -201,7 +231,12 @@ ${table(
   ],
   'compact',
 )}
-<p>Errors never break your README: a badge that can’t load shows ${c('not found')}, ${c('inaccessible')} or ${c('invalid')} in grey instead of a broken image.</p>`,
+<p>Badges never break your README:</p>
+<ul>
+  <li>If GitHub or npm can’t be reached, or GitHub’s rate limit runs out, you get the <b>last value we saw</b> (up to 7 days old) instead of an error.</li>
+  <li>Identical requests arriving together share one upstream call, and a repo that doesn’t exist is remembered for a minute.</li>
+  <li>Only a badge we have never loaded shows ${c('not found')}, ${c('inaccessible')} or ${c('invalid')}, in grey, never a broken image.</li>
+</ul>`,
   },
   {
     id: 'self-host',
@@ -210,18 +245,47 @@ ${table(
 <p>It’s a small TypeScript app on <a href="https://hono.dev">Hono</a>. Run it anywhere that speaks the Fetch API.</p>
 <h3>Node</h3>
 <pre><code>npm install
-GITHUB_TOKEN=ghp_… npm run dev   # http://localhost:8787</code></pre>
+cp .env.example .env   # add GITHUB_TOKEN
+npm run dev            # http://localhost:8787</code></pre>
 <h3>Cloudflare Workers</h3>
 <pre><code>npx wrangler secret put GITHUB_TOKEN
 npm run deploy:cf</code></pre>
 ${table(
   ['Setting', 'Why'],
   [
-    [c('GITHUB_TOKEN'), 'Raises GitHub’s limit from 60 to 5,000 requests an hour, and turns on the weekly star trend. A token with no scopes is enough.'],
+    [c('GITHUB_TOKEN'), 'Raises GitHub’s limit from 60 to 5,000 requests an hour per token. A token with no scopes is enough. Several, separated by commas, form a pool.'],
+    [c('GITHUB_CLIENT_ID') + ' ' + c('GITHUB_CLIENT_SECRET'), 'Optional: turns on token lending (below).'],
+    [c('TOKENS'), 'Workers only: a KV namespace binding where lent tokens are kept.'],
+    [c('GITHUB_TOKEN_FILE'), 'Node only: where lent tokens are kept (default ' + c('.data/github-tokens.json') + ').'],
     [c('PORT'), 'Port for the Node server (default 8787).'],
   ],
   'compact',
-)}`,
+)}
+<h3>The GitHub token pool</h3>
+<p>Like shields.io, Badgely.dev rotates GitHub calls through a pool of tokens: each token serves a batch of requests,
+then the next takes over, and a token that runs out waits for its reset time. When every token is used up, requests go out
+without a token, and the last good values cover the gap.</p>
+<p>Turn on <b>token lending</b> to let visitors add to the pool: create a GitHub OAuth app with the callback
+${c('https://YOUR-HOST/github-auth/done')} and set the two settings above. A “Lend my token” card then appears on the home page.
+Lent tokens have no scopes (read-only public data), at most 75% of each one’s hourly quota is used, and a token whose
+owner revokes it is dropped automatically. ${c('/github-auth/status')} shows pool counts, never tokens.</p>`,
+  },
+  {
+    id: 'credits',
+    title: 'Credits',
+    html: `
+<p>Badgely.dev is made by a fan of <a href="https://shields.io">Shields.io</a>. Shields has served the badges on most
+open-source READMEs for over a decade, and this project stands on its shoulders: the routes, the endpoint JSON format,
+the caching approach and the GitHub token pool all follow its open-source code. The token pool is ported from Shields and
+used under the Apache License 2.0 (see ${c('licenses/shields-APACHE-2.0.txt')}). The look is our own.</p>
+<p>Need a badge we don’t have? Shields almost certainly does.</p>
+<p>Shields is run by volunteers and funded by its community through <a href="${SHIELDS_SPONSOR}">Open Collective</a>.
+If Badgely.dev helps you, consider sponsoring them.</p>
+<p class="links">
+  <a class="btn sponsor" href="${SHIELDS_SPONSOR}">${ICON_HEART} Sponsor Shields</a>
+  <a class="btn" href="${SHIELDS_URL}">${ICON_SHIELDS} shields.io</a>
+  <a class="btn" href="${SHIELDS_REPO}">${ICON_GITHUB} badges/shields</a>
+</p>`,
   },
 ]
 
@@ -229,118 +293,130 @@ ${table(
 // Page
 
 const DOCS_CSS = /* css */ `
-  .docs { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; padding: 32px 0 72px; }
-  .toc { position: sticky; top: 84px; align-self: start; display: grid; gap: 2px; font-size: 14px; }
-  .toc p { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .08em; }
-  .toc a { color: var(--muted); text-decoration: none; padding: 5px 10px; border-radius: 8px; border-left: 2px solid transparent; }
-  .toc a:hover { color: var(--ink); background: var(--field); }
-  .toc a.on { color: var(--ink); background: var(--field); font-weight: 600; }
+  .docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; padding: 40px 0 80px; }
+  .toc { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: none; }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc p { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .toc a { display: block; margin-left: -1px; padding: 5px 0 5px 14px; border-left: 1px solid transparent; color: var(--muted);
+    font-size: 14px; text-decoration: none; transition: color .15s, border-color .15s; }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current="true"] { color: var(--accent); border-color: var(--accent); font-weight: 500; }
 
-  .doc { min-width: 0; max-width: 780px; }
-  .doc h1 { font-size: clamp(30px, 6vw, 42px); letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 10px; }
-  .doc .lede { color: var(--muted); font-size: 17px; margin: 0 0 8px; }
-  .doc section { padding-top: 28px; scroll-margin-top: 76px; }
-  .doc h2 { font-size: 24px; letter-spacing: -0.02em; margin: 12px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .doc-head { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .doc .doc-head .eyebrow { margin: 0; font-size: 14px; font-weight: 500; color: var(--accent); }
+  .doc-head h1 { margin: 6px 0 0; font-size: clamp(30px, 4.4vw, 40px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; }
+  .doc .doc-head p { margin: 12px 0 0; color: var(--muted); font-size: 17px; max-width: 60ch; }
+
+  .doc section { padding-top: 36px; scroll-margin-top: 72px; }
+  .doc h2 { margin: 0 0 14px; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
   .doc h2 a { color: inherit; text-decoration: none; }
   .doc h2 a:hover::after { content: " #"; color: var(--faint); }
-  .doc h3 { font-size: 16px; margin: 24px 0 10px; }
+  .doc h3 { margin: 26px 0 10px; font-size: 16px; font-weight: 600; }
+  .doc p, .doc li { color: color-mix(in oklch, var(--ink) 82%, var(--muted)); font-size: 15.5px; }
   .doc p { margin: 0 0 14px; }
+  .doc ul { margin: 0 0 14px; padding-left: 20px; }
+  .doc li { margin: 4px 0; }
+  .doc a { color: var(--accent); text-underline-offset: 3px; }
+  .doc a.btn { color: var(--ink); text-decoration: none; }
   .doc pre { margin: 0 0 16px; }
-  .note { color: var(--muted); font-size: 14px; }
+  .doc .note { color: var(--muted); font-size: 14px; }
   .demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px !important; }
+  .btn.sponsor { border-color: color-mix(in oklch, #e5484d 35%, var(--line)); }
+  .btn.sponsor svg { color: #e5484d; }
+  .btn.sponsor:hover { background: color-mix(in oklch, #e5484d 8%, var(--panel)); }
+  .callout { margin: 16px 0; padding: 14px 16px; border: 1px solid color-mix(in oklch, var(--accent) 35%, var(--line));
+    border-radius: 12px; background: var(--accent-soft); font-size: 14.5px; color: var(--ink); }
+  .callout b { font-weight: 600; }
 
-  /* Tables */
-  .table { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 0 16px; background: var(--panel); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .06em;
-    background: var(--field); padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-  tbody tr:last-child td { border-bottom: 0; }
-  tbody tr:hover td { background: color-mix(in srgb, var(--field) 60%, transparent); }
-  td code { white-space: nowrap; }
-  td img { display: block; width: auto; max-width: none; }
-  .badges td:first-child { font-weight: 600; white-space: nowrap; }
-  .badges td:last-child { width: 1%; white-space: nowrap; }
-  .options td:first-child, .options td:nth-child(3) { white-space: nowrap; }
-  .options td:nth-child(2) { color: var(--muted); }
-  .styles td { white-space: nowrap; }
-  .styles td:last-child { white-space: normal; }
+  .table { margin: 0 0 16px; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; background: var(--panel); }
+  .table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .table th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .table td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+  .table tr:first-child td { border-top: 0; }
+  .table td img { display: block; max-width: none; }
+  .table code { white-space: nowrap; }
+  .table.options td:nth-child(2) { color: var(--muted); }
   .swatch { display: inline-flex; padding: 8px 10px; border-radius: 8px; }
-  .swatch img { height: 22px; }
-  .swatch.light { background: #fff; box-shadow: inset 0 0 0 1px #e7e9ee; }
+  .swatch.light { background: #ffffff; border: 1px solid #0000000f; }
   .swatch.dark { background: #0d1117; }
-  .compact { max-width: 620px; }
 
-  /* Tablet: TOC becomes a scrollable chip row */
   @media (max-width: 900px) {
-    .docs { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 12px; }
-    .toc { position: sticky; top: 60px; z-index: 5; display: flex; overflow-x: auto; gap: 6px; padding: 10px var(--gutter);
-      margin: 0 calc(-1 * var(--gutter)); background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); scrollbar-width: none; }
-    .toc::-webkit-scrollbar { display: none; }
+    .docs { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; }
+    .toc { position: sticky; top: 56px; z-index: 10; max-height: none; margin: 0 calc(-1 * var(--gutter)); padding: 10px var(--gutter);
+      background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); overflow-x: auto; }
     .toc p { display: none; }
-    .toc a { white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
-    .doc { padding-top: 20px; }
-    .doc section { scroll-margin-top: 124px; }
+    .toc ol { display: flex; gap: 6px; border: 0; width: max-content; }
+    .toc a { margin: 0; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; font-size: 13px; }
+    .toc a[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .doc-head { padding-top: 28px; text-align: center; }
+    .doc-head p { margin-left: auto; margin-right: auto; }
+    .doc section { scroll-margin-top: 120px; }
   }
-
-  /* Phones: tables turn into labelled cards */
   @media (max-width: 640px) {
     .table { border: 0; background: none; overflow: visible; }
-    table, tbody, tr, td { display: block; width: 100% !important; }
-    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    tr { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 6px 14px; margin-bottom: 10px; }
-    td { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0;
-      border-bottom: 1px dashed var(--line); white-space: normal !important; }
-    td:last-child { border-bottom: 0; }
-    td::before { content: attr(data-label); font-size: 11px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; }
-    td code { white-space: normal; word-break: break-word; }
-    .cell { min-width: 0; }
-    td img { max-width: 100%; }
+    .table table, .table tbody, .table tr, .table td { display: block; }
+    .table thead { display: none; }
+    .table tr { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 6px 0; margin-bottom: 10px; }
+    .table td { border: 0; padding: 6px 14px; }
+    .table td .cell { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .table td .cell::before { content: attr(data-label); }
+    .table td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .table td .cell { display: block; }
+    .table td img { max-width: 100%; }
+    .table code { white-space: normal; word-break: break-word; }
     .swatch { max-width: 100%; }
-    tbody tr:hover td { background: none; }
-    .doc pre { font-size: 12px; }
   }
 `
 
 export function docsPage(): string {
-  const toc = SECTIONS.map((s) => `<a href="#${s.id}">${s.title}</a>`).join('')
-  const body = SECTIONS.map(
-    (s) => `<section id="${s.id}"><h2><a href="#${s.id}">${s.title}</a></h2>${s.html}</section>`,
-  ).join('\n')
-
+  const toc = SECTIONS.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('')
+  const body = SECTIONS.map((s) => `<section id="${s.id}"><h2><a href="#${s.id}">${s.title}</a></h2>${s.html}</section>`).join('\n')
   return (
-    head('Docs · githubstar.io', 'How to use githubstar.io badges: routes, styles, options, custom badges and self-hosting.', DOCS_CSS) +
+    head('Docs · Badgely.dev', 'Every Badgely.dev badge, style and option, plus custom badges, caching and self-hosting.', DOCS_CSS) +
     /* html */ `
 <body>
 ${topbar('docs')}
 <div class="wrap">
   <div class="docs">
-    <nav class="toc" aria-label="On this page"><p>On this page</p>${toc}</nav>
+    <nav class="toc" aria-label="On this page"><p>On this page</p><ol>${toc}</ol></nav>
     <main class="doc">
-      <h1>Documentation</h1>
-      <p class="lede">Everything a badge URL can do, in one page.</p>
+      <header class="doc-head">
+        <p class="eyebrow">Docs</p>
+        <h1>Everything a badge URL can do</h1>
+        <p>Routes, styles, options, custom badges and self-hosting, on one page. Source on <a href="${REPO_URL}">GitHub</a>.</p>
+      </header>
       ${body}
     </main>
   </div>
 </div>
 ${siteFooter()}
 <script>
-${TOPBAR_SCRIPT}
 (function () {
-  // Highlight the section in view.
+  // Highlight the section in view, and keep its chip visible on phones.
   var links = {};
   document.querySelectorAll('.toc a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  var current = null;
+  function mark(id) {
+    if (id === current || !links[id]) return;
+    if (current && links[current]) links[current].removeAttribute('aria-current');
+    current = id;
+    links[id].setAttribute('aria-current', 'true');
+    var toc = document.querySelector('.toc');
+    if (toc.scrollWidth > toc.clientWidth) {
+      var a = links[id];
+      toc.scrollTo({ left: a.offsetLeft - toc.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
+    }
+  }
   var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      Object.keys(links).forEach(function (k) { links[k].classList.toggle('on', k === e.target.id); });
-      var a = links[e.target.id];
-      if (a && a.scrollIntoView && innerWidth <= 900) a.scrollIntoView({ block: 'nearest', inline: 'center' });
-    });
+    entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
   }, { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('.doc section').forEach(function (s) { io.observe(s); });
+  mark(location.hash.slice(1) || 'quick-start');
 })();
+${TOPBAR_SCRIPT}
 </script>
 </body>
 </html>`
