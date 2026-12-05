@@ -1,4 +1,4 @@
-# badgely.dev
+# Badgely.dev
 
 Modern SVG badges for READMEs: soft chips with real icons, light/dark aware, with milestone sparkles, weekly star trends and a GitHub-style star button.
 TypeScript + [Hono](https://hono.dev); runs on Node or any edge runtime (Cloudflare Workers, Vercel, Deno, Bun).
@@ -52,7 +52,7 @@ GitHub allows 60 API requests an hour without a token, so give the server one:
 `GITHUB_TOKEN` in `.env` (Node) or `wrangler secret put GITHUB_TOKEN` (Workers). A token
 with no scopes is enough. Several tokens, separated by commas, form a pool.
 
-Like shields.io, badgely can also pool tokens **lent by visitors**: create a GitHub OAuth
+Like shields.io, Badgely.dev can also pool tokens **lent by visitors**: create a GitHub OAuth
 app with the callback `https://<your-host>/github-auth/done`, then set `GITHUB_CLIENT_ID` and
 `GITHUB_CLIENT_SECRET`. A "Lend my token" button appears on the home page. Lent tokens have no
 scopes, at most 75% of each one's hourly quota is used, and a token that keeps failing (revoked)
@@ -70,11 +70,11 @@ generated into `src/render/hugeicons.json` by `node scripts/gen-hugeicons.mjs`.
 
 ## Credits
 
-badgely is made by a fan of [Shields.io](https://shields.io) ♥. Shields has served the badges on
+Badgely.dev is made by a fan of [Shields.io](https://shields.io) ♥. Shields has served the badges on
 most open-source READMEs for over a decade, and this project stands on its shoulders: the routes,
 endpoint JSON format, caching approach and the GitHub token pool follow its open-source code. The
 token pool (`src/services/token-pool.ts`) is ported from Shields and used under the Apache License
 2.0; see [licenses/shields-APACHE-2.0.txt](licenses/shields-APACHE-2.0.txt). The visual design is
 our own. If you need a badge we don't have, use shields.io: it almost certainly has it.
 
-Shields is run by volunteers. If badgely helps you, please [sponsor Shields on Open Collective](https://opencollective.com/shields).
+Shields is run by volunteers. If Badgely.dev helps you, please [sponsor Shields on Open Collective](https://opencollective.com/shields).

@@ -82,11 +82,20 @@ export const github: Record<string, Handler> = {
   },
 
   '/github/release/:owner/:repo': async (p, q, env) => {
-    const list = q.has('include_prereleases')
-      ? await api(`${repo(p)}/releases?per_page=1`, env)
-      : [await api(`${repo(p)}/releases/latest`, env)]
-    if (!list[0]) throw new BadgeError('no releases', 'not found')
-    return { label: 'release', ...version(list[0].tag_name), icon: 'tag' }
+    let list: any[] = []
+    try {
+      list = q.has('include_prereleases')
+        ? await api(`${repo(p)}/releases?per_page=1`, env)
+        : [await api(`${repo(p)}/releases/latest`, env)]
+    } catch (err) {
+      if (!(err instanceof BadgeError && err.kind === 'not found')) throw err
+    }
+    if (list[0]) return { label: 'release', ...version(list[0].tag_name), icon: 'tag' }
+    // No GitHub releases (some projects, Shields included, only push tags): show the newest tag.
+    const tags = await api(`${repo(p)}/tags?per_page=1`, env)
+    if (!tags[0]) throw new BadgeError('no releases or tags', 'not found')
+    const tag: string = tags[0].name
+    return { label: 'release', message: version(tag).message, color: /^v?\d/.test(tag) ? version(tag).color : 'blue', icon: 'tag' }
   },
 
   '/github/last-commit/:owner/:repo': async (p, q, env) => {

@@ -25,12 +25,12 @@ function notice(title: string, body: string, ok: boolean): string {
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
     : ICON_GITHUB
   return (
-    head(`${title} · badgely`, title, CSS) +
+    head(`${title} · Badgely.dev`, title, CSS) +
     `<body>${topbar('home')}<main class="wrap"><section class="notice">
   <span class="mark">${mark}</span>
   <h1>${title}</h1>
   ${body}
-  <a class="btn primary" href="/">Back to badgely ${ICON_ARROW}</a>
+  <a class="btn primary" href="/">Back to Badgely.dev ${ICON_ARROW}</a>
 </section></main>${siteFooter()}</body></html>`
   )
 }

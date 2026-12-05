@@ -7,7 +7,7 @@
 // a sorted array instead of the priorityqueuejs dependency, and Web Crypto for
 // hashing so it runs on Cloudflare Workers as well as Node.
 //
-// Thank you, Shields. badgely exists because your code is open.
+// Thank you, Shields. Badgely.dev exists because your code is open.
 
 const nowSeconds = () => Math.floor(Date.now() / 1000)
 

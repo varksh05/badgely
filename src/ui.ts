@@ -72,6 +72,7 @@ export const BASE_CSS = /* css */ `
   .brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 17px; letter-spacing: -0.02em;
     text-decoration: none; margin-right: 12px; }
   .brand svg { width: 18px; height: 18px; color: var(--star); flex: none; transition: transform .25s; }
+  .brand .tld { color: var(--muted); font-weight: 500; }
   .brand:hover svg { transform: rotate(-12deg) scale(1.1); }
   h1, h2, h3, h4, .brand { font-family: var(--heading); }
   .theme-toggle { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
@@ -88,15 +89,25 @@ export const BASE_CSS = /* css */ `
   .gh:hover { background: var(--hover); color: var(--ink); }
   .gh .count { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
   .gh .count svg { color: #f59e0b; width: 13px; height: 13px; }
-  @media (max-width: 520px) {
-    .gh .repo { display: none; }
-    /* Phones: tighten the bar so brand, links, theme switch and GitHub all fit on one line */
-    .topbar nav { gap: 2px; }
-    .brand { margin-right: 6px; }
-    .navlink { padding: 6px 8px; }
-    .theme-toggle { margin-right: 2px; }
-    .theme-toggle button { width: 26px; height: 26px; }
-    .gh { padding: 6px 4px; gap: 6px; }
+  /* Phones: logo + menu button; links, GitHub and the theme switch move into a drop-down (like neramjs) */
+  .menu-btn, .m-menu { display: none; }
+  @media (max-width: 639px) {
+    .topbar nav > .navlink, .topbar nav > .theme-toggle, .topbar nav > .gh { display: none; }
+    .menu-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; padding: 0; border: 0;
+      border-radius: 8px; background: none; color: var(--ink); cursor: pointer; }
+    .menu-btn:hover { background: var(--hover); }
+    .menu-btn svg { transition: transform .2s; }
+    .topbar.open .menu-btn svg { transform: rotate(180deg); }
+    .topbar.open .m-menu { display: block; }
+    .m-menu { position: absolute; top: 100%; left: 0; right: 0; border-bottom: 1px solid var(--line);
+      background: var(--bg); box-shadow: 0 12px 24px -16px #0000004d; }
+    .m-menu .wrap { display: grid; gap: 2px; padding-top: 6px; padding-bottom: 14px; }
+    .m-link { display: flex; align-items: center; gap: 10px; padding: 9px 0; color: var(--ink); text-decoration: none; font-size: 16px; }
+    .m-link svg { color: var(--muted); }
+    .m-link[aria-current="page"] { color: var(--accent); }
+    .m-link[aria-current="page"] svg { color: var(--accent); }
+    .m-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+    .m-row .gh { margin-left: -8px; }
   }
 
   /* Buttons */
@@ -168,19 +179,31 @@ export const BASE_CSS = /* css */ `
   }
 `
 
+const THEME_TOGGLE = `<div class="theme-toggle" role="group" aria-label="Color theme">
+    <button type="button" data-set-theme="light" aria-label="Light theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2.5v1.6M12 19.9v1.6M2.5 12h1.6M19.9 12h1.6M5.3 5.3l1.1 1.1M17.6 17.6l1.1 1.1M5.3 18.7l1.1-1.1M17.6 6.4l1.1-1.1"/></svg></button>
+    <button type="button" data-set-theme="dark" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.9 14.6A8.6 8.6 0 0 1 9.4 3.1a.6.6 0 0 0-.8-.7A9.8 9.8 0 1 0 21.6 15.4a.6.6 0 0 0-.7-.8Z"/></svg></button>
+  </div>`
+const ICON_SLIDERS = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>`
+const ICON_CHEVRON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
+
 export function topbar(active: 'home' | 'builder' | 'docs' = 'home'): string {
   const cur = (k: string) => (k === active ? ' aria-current="page"' : '')
+  const gh = (count: string) =>
+    `<a class="gh" href="${REPO_URL}" target="_blank" rel="noreferrer noopener">${ICON_GITHUB}<span class="repo">varksh05/githubstar</span><span class="count" ${count} hidden>${ICON_STAR}<span></span></span></a>`
   return `<header class="topbar"><div class="wrap"><nav aria-label="Main">
-  <a class="brand" href="/">${BRAND_STAR}badgely</a>
+  <a class="brand" href="/">${BRAND_STAR}<span>Badgely<span class="tld">.dev</span></span></a>
   <a class="navlink" href="/builder"${cur('builder')}>Builder</a>
   <a class="navlink" href="/docs"${cur('docs')}>Docs</a>
   <span class="spacer"></span>
-  <div class="theme-toggle" role="group" aria-label="Color theme">
-    <button type="button" data-set-theme="light" aria-label="Light theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2.5v1.6M12 19.9v1.6M2.5 12h1.6M19.9 12h1.6M5.3 5.3l1.1 1.1M17.6 17.6l1.1 1.1M5.3 18.7l1.1-1.1M17.6 6.4l1.1-1.1"/></svg></button>
-    <button type="button" data-set-theme="dark" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.9 14.6A8.6 8.6 0 0 1 9.4 3.1a.6.6 0 0 0-.8-.7A9.8 9.8 0 1 0 21.6 15.4a.6.6 0 0 0-.7-.8Z"/></svg></button>
-  </div>
-  <a class="gh" href="${REPO_URL}" target="_blank" rel="noreferrer noopener">${ICON_GITHUB}<span class="repo">varksh05/githubstar</span><span class="count" id="gh-stars" hidden>${ICON_STAR}<span></span></span></a>
-</nav></div></header>`
+  ${THEME_TOGGLE}
+  ${gh('id="gh-stars"')}
+  <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="m-menu" aria-label="Menu">${ICON_CHEVRON}</button>
+</nav></div>
+<div class="m-menu" id="m-menu"><div class="wrap">
+  <a class="m-link" href="/builder"${cur('builder')}>${ICON_SLIDERS}Builder</a>
+  <a class="m-link" href="/docs"${cur('docs')}>${ICON_BOOK}Docs</a>
+  <div class="m-row">${gh('data-stars')}${THEME_TOGGLE}</div>
+</div></div></header>`
 }
 
 export const AUTHOR = {
@@ -194,7 +217,7 @@ export function siteFooter(): string {
   return `<footer class="site-footer"><div class="wrap">
   <div class="foot-top">
     <div class="foot-brand">
-      <a class="brand" href="/">${BRAND_STAR}badgely</a>
+      <a class="brand" href="/">${BRAND_STAR}<span>Badgely<span class="tld">.dev</span></span></a>
       <p>Modern README badges that follow your reader’s theme. One URL, no sign-up.</p>
       <a class="foot-gh" href="${REPO_URL}" ${ext}>${ICON_GITHUB}<span>Star on GitHub</span><span class="count" data-stars hidden>${ICON_STAR}<span aria-hidden="true"></span></span></a>
     </div>
@@ -223,6 +246,8 @@ function eff(){return d.getAttribute('data-theme')||(mq.matches?'dark':'light')}
 function sync(){var e=eff();document.querySelectorAll('[data-set-theme]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set-theme')===e))})}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-set-theme]');if(!b)return;var t=b.getAttribute('data-set-theme');
 d.setAttribute('data-theme',t);try{localStorage.setItem('theme',t)}catch(e){}sync()});
+document.addEventListener('click',function(ev){var m=ev.target.closest&&ev.target.closest('[data-menu-toggle]');if(!m)return;var h=m.closest('.topbar'),o=!h.classList.contains('open');h.classList.toggle('open',o);m.setAttribute('aria-expanded',String(o))});
+document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var h=document.querySelector('.topbar.open');if(h){h.classList.remove('open');h.querySelector('[data-menu-toggle]').setAttribute('aria-expanded','false')}});
 mq.addEventListener&&mq.addEventListener('change',sync);document.addEventListener('DOMContentLoaded',sync)})();`
 
 /** Fills in the repo's star count in the top bar, from our own JSON endpoint (cached server-side). */

@@ -19,7 +19,7 @@ function table(headers: string[], rows: string[][], cls = ''): string {
 
 const callout = (html: string) => `<div class="callout">${html}</div>`
 
-const R = 'honojs/hono' // example repo used throughout
+const R = 'badges/shields' // example repo used throughout
 
 // ---------------------------------------------------------------------------
 // Content
@@ -61,12 +61,12 @@ ${table(
 ${table(
   ['Badge', 'Path', 'Example'],
   [
-    ['Version', c('/npm/v/:package'), badge('/npm/v/hono', 'npm version')],
-    ['Downloads / month', c('/npm/dm/:package'), badge('/npm/dm/hono', 'Downloads per month')],
-    ['Downloads / week', c('/npm/dw/:package'), badge('/npm/dw/hono', 'Downloads per week')],
-    ['TypeScript types', c('/npm/types/:package'), badge('/npm/types/hono', 'Types')],
-    ['Node version', c('/npm/node/:package'), badge('/npm/node/hono', 'Node')],
-    ['License', c('/npm/license/:package'), badge('/npm/license/hono', 'License')],
+    ['Version', c('/npm/v/:package'), badge('/npm/v/badge-maker', 'npm version')],
+    ['Downloads / month', c('/npm/dm/:package'), badge('/npm/dm/badge-maker', 'Downloads per month')],
+    ['Downloads / week', c('/npm/dw/:package'), badge('/npm/dw/badge-maker', 'Downloads per week')],
+    ['TypeScript types', c('/npm/types/:package'), badge('/npm/types/badge-maker', 'Types')],
+    ['Node version', c('/npm/node/:package'), badge('/npm/node/badge-maker', 'Node')],
+    ['License', c('/npm/license/:package'), badge('/npm/license/badge-maker', 'License')],
   ],
   'badges',
 )}
@@ -262,7 +262,7 @@ ${table(
   'compact',
 )}
 <h3>The GitHub token pool</h3>
-<p>Like shields.io, badgely rotates GitHub calls through a pool of tokens: each token serves a batch of requests,
+<p>Like shields.io, Badgely.dev rotates GitHub calls through a pool of tokens: each token serves a batch of requests,
 then the next takes over, and a token that runs out waits for its reset time. When every token is used up, requests go out
 without a token, and the last good values cover the gap.</p>
 <p>Turn on <b>token lending</b> to let visitors add to the pool: create a GitHub OAuth app with the callback
@@ -274,13 +274,13 @@ owner revokes it is dropped automatically. ${c('/github-auth/status')} shows poo
     id: 'credits',
     title: 'Credits',
     html: `
-<p>badgely is made by a fan of <a href="https://shields.io">Shields.io</a>. Shields has served the badges on most
+<p>Badgely.dev is made by a fan of <a href="https://shields.io">Shields.io</a>. Shields has served the badges on most
 open-source READMEs for over a decade, and this project stands on its shoulders: the routes, the endpoint JSON format,
 the caching approach and the GitHub token pool all follow its open-source code. The token pool is ported from Shields and
 used under the Apache License 2.0 (see ${c('licenses/shields-APACHE-2.0.txt')}). The look is our own.</p>
 <p>Need a badge we don’t have? Shields almost certainly does.</p>
 <p>Shields is run by volunteers and funded by its community through <a href="${SHIELDS_SPONSOR}">Open Collective</a>.
-If badgely helps you, consider sponsoring them.</p>
+If Badgely.dev helps you, consider sponsoring them.</p>
 <p class="links">
   <a class="btn sponsor" href="${SHIELDS_SPONSOR}">${ICON_HEART} Sponsor Shields</a>
   <a class="btn" href="${SHIELDS_URL}">${ICON_SHIELDS} shields.io</a>
@@ -375,7 +375,7 @@ export function docsPage(): string {
   const toc = SECTIONS.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('')
   const body = SECTIONS.map((s) => `<section id="${s.id}"><h2><a href="#${s.id}">${s.title}</a></h2>${s.html}</section>`).join('\n')
   return (
-    head('Docs · badgely', 'Every badgely badge, style and option, plus custom badges, caching and self-hosting.', DOCS_CSS) +
+    head('Docs · Badgely.dev', 'Every Badgely.dev badge, style and option, plus custom badges, caching and self-hosting.', DOCS_CSS) +
     /* html */ `
 <body>
 ${topbar('docs')}

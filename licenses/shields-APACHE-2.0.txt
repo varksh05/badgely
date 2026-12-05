@@ -1,4 +1,4 @@
-Portions of badgely (src/services/token-pool.ts, and the token-pool approach in
+Portions of Badgely.dev (src/services/token-pool.ts, and the token-pool approach in
 src/services/github-auth.ts and src/donate.ts) are adapted from Shields.io:
 https://github.com/badges/shields
 Copyright Shields.io contributors. Licensed under the Apache License, Version 2.0, below.

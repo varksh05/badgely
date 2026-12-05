@@ -364,7 +364,7 @@ export function homePage({ lending = false }: { lending?: boolean } = {}): strin
 
   return (
     head(
-      'badgely: modern README badges',
+      'Badgely.dev: modern README badges',
       'Modern SVG badges for your README. Light and dark aware, with a GitHub-style star button, icons, milestones and trends.',
       PAGE_CSS,
     ) +
@@ -429,7 +429,7 @@ ${topbar('home')}
       <div>
         <p class="eyebrow">Credits</p>
         <h2 id="thanks-heading">Built by a fan of <a class="shields-name" href="${SHIELDS_URL}" target="_blank" rel="noreferrer noopener">${ICON_SHIELDS}Shields.io</a></h2>
-        <p>Shields has served the badges on most open-source READMEs for over a decade, and badgely stands on its shoulders.
+        <p>Shields has served the badges on most open-source READMEs for over a decade, and Badgely.dev stands on its shoulders.
         Our routes, endpoint format, caching and GitHub token pool follow its open-source code, used under the Apache License 2.0;
         the look is our own. Need a badge we don’t have? Shields almost certainly does.</p>
       </div>
@@ -439,7 +439,7 @@ ${topbar('home')}
             <img class="support-logo" src="${SHIELDS_LOGO}" alt="" width="44" height="44" loading="lazy" decoding="async">
             <div>
               <h3>Support Shields.io</h3>
-              <p>Run by volunteers and funded by its community. If badgely helps you, consider sponsoring them.</p>
+              <p>Run by volunteers and funded by its community. If Badgely.dev helps you, consider sponsoring them.</p>
             </div>
           </div>
           <a class="btn sponsor" href="${SHIELDS_SPONSOR}" target="_blank" rel="noreferrer noopener">${ICON_HEART} Sponsor Shields</a>
@@ -493,7 +493,7 @@ ${TOPBAR_SCRIPT}
 /** The badge builder, on its own page. */
 export function builderPage(): string {
   return (
-    head('Builder · badgely', 'Pick a badge, choose a look, preview it in a README and copy the snippet.', PAGE_CSS) +
+    head('Builder · Badgely.dev', 'Pick a badge, choose a look, preview it in a README and copy the snippet.', PAGE_CSS) +
     /* html */ `
 <body>
 ${topbar('builder')}

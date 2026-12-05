@@ -166,6 +166,15 @@ describe('http', () => {
     expect(await res.text()).toContain('build: passing')
   })
 
+  it('falls back to the newest tag when a repo has no GitHub releases', async () => {
+    globalThis.fetch = (async (u: string) =>
+      String(u).includes('/releases/latest')
+        ? new Response('{}', { status: 404 })
+        : new Response(JSON.stringify([{ name: 'server-2026-08-21' }]), { status: 200 })) as typeof fetch
+    const res = await app.request('/github/release/tagonly/repo.json')
+    expect(await res.json()).toMatchObject({ label: 'release', message: 'server-2026-08-21', color: 'blue' })
+  })
+
   it('returns endpoint-compatible JSON', async () => {
     const res = await app.request('/badge/build-passing-green.json')
     expect(await res.json()).toMatchObject({ schemaVersion: 1, label: 'build', message: 'passing', color: 'green' })

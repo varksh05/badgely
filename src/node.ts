@@ -17,7 +17,7 @@ setTokenStore(fileStore(process.env.GITHUB_TOKEN_FILE ?? '.data/github-tokens.js
 
 const port = Number(process.env.PORT ?? 8787)
 serve({ fetch: app.fetch, port }, () => {
-  console.log(`badgely running at http://localhost:${port}`)
+  console.log(`Badgely.dev running at http://localhost:${port}`)
   if (!process.env.GITHUB_TOKEN) {
     console.log('No GITHUB_TOKEN set: GitHub allows 60 requests/hour. Add one to .env to lift it to 5,000.')
   }

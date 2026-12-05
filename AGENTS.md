@@ -1,4 +1,4 @@
-# badgely
+# Badgely.dev
 
 README badge service: TypeScript + Hono, runs on Node (`src/node.ts`) and Cloudflare Workers (`src/worker.ts`).
 
