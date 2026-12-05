@@ -378,7 +378,7 @@ ${topbar('home')}
     <div class="hero-copy">
       <p class="pill">${ICON_STAR}<span>Open-source README badges</span></p>
       <h1>Badges that fit your README. <span class="accent">One URL.</span></h1>
-      <p class="lead">A GitHub-style star button and stats chips with real icons, in five styles that follow your reader’s light or dark theme. Free, with no sign-up and no API key.</p>
+      <p class="lead">Star buttons, stats and CI badges with real icons, in five styles that switch with your reader’s light or dark mode. Free, no sign-up, no API key.</p>
       <div class="actions">
         <div class="buttons">
           <a class="btn primary" href="/builder">Build a badge ${ICON_ARROW}</a>
