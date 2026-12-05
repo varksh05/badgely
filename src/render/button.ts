@@ -1,0 +1,116 @@
+// "Repo + star button" layout:  [mark] owner/repo  [ ★ 1.2k ]
+// Transparent background so it sits naturally in a README, light/dark aware.
+
+import { escapeXml } from './badge.js'
+import type { Glyph } from './icons.js'
+import { ICONS } from './icons.js'
+import { FONT_STACK, textWidth } from './text.js'
+
+export interface ButtonInput {
+  /** Text beside the button, e.g. "owner/repo". Empty hides it. */
+  title: string
+  /** Left mark (GitHub logo by default). Undefined hides it. */
+  mark?: Glyph
+  count: string
+  /** Icon inside the button (star by default). */
+  icon?: Glyph
+  sparkles?: number
+  theme?: 'auto' | 'light' | 'dark'
+  animate?: boolean
+}
+
+const H = 30
+const MARK = 18
+const TITLE_FS = 15
+const BTN_H = 26
+const BTN_PAD = 9
+const STAR = 14
+const COUNT_FS = 13
+
+const PAL = {
+  light: { mark: '#59636e', title: '#59636e', btnBg: '#f6f8fa', btnBd: '#d1d9e0', count: '#1f2328', gold: '#e3a008', sp: '#e3a008' },
+  dark: { mark: '#9198a1', title: '#9198a1', btnBg: '#212830', btnBd: '#3d444d', count: '#f0f6fc', gold: '#f2c94c', sp: '#f2c94c' },
+}
+
+function css(id: string, p: (typeof PAL)['light']) {
+  const s = `.${id}`
+  return `${s} .mk{color:${p.mark}}${s} .tt{fill:${p.title}}${s} .bb{fill:${p.btnBg};stroke:${p.btnBd}}${s} .ct{fill:${p.count}}${s} .gd{color:${p.gold}}${s} .sp{fill:${p.sp}}`
+}
+
+function hashId(s: string): string {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+  return 'r' + (h >>> 0).toString(36)
+}
+
+function glyph(g: Glyph, x: number, y: number, size: number, cls: string) {
+  const paint =
+    g.mode === 'stroke'
+      ? 'fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"'
+      : 'fill="currentColor"'
+  return `<g class="${cls}" transform="translate(${x} ${y}) scale(${size / 24})" ${paint}>${g.body}</g>`
+}
+
+function sparkle(cx: number, cy: number, r: number, delay: number) {
+  return `<path class="sp" style="animation-delay:${delay}s" d="M${cx} ${cy - r}Q${cx} ${cy} ${cx + r} ${cy}Q${cx} ${cy} ${cx} ${cy + r}Q${cx} ${cy} ${cx - r} ${cy}Q${cx} ${cy} ${cx} ${cy - r}Z"/>`
+}
+
+const r1 = (n: number) => Math.round(n * 10) / 10
+
+export function renderButton(input: ButtonInput): string {
+  const theme = input.theme ?? 'auto'
+  const icon = input.icon ?? ICONS.star
+  const sparkles = Math.max(0, Math.min(3, input.sparkles ?? 0))
+
+  const out: string[] = []
+  let x = 1
+
+  if (input.mark) {
+    out.push(glyph(input.mark, x, (H - MARK) / 2, MARK, 'mk'))
+    x += MARK + 9
+  }
+  if (input.title) {
+    out.push(`<text class="tt" x="${r1(x)}" y="${H / 2 + 5.3}" font-size="${TITLE_FS}" font-weight="500">${escapeXml(input.title)}</text>`)
+    x += textWidth(input.title, TITLE_FS) + 14
+  }
+
+  // Button
+  const countW = textWidth(input.count, COUNT_FS, true)
+  const sparkRoom = sparkles ? 3 : 0
+  const btnW = BTN_PAD + STAR + 6 + sparkRoom + countW + BTN_PAD + 1
+  const by = (H - BTN_H) / 2
+  out.push(`<rect class="bb" x="${r1(x + 0.5)}" y="${by + 0.5}" width="${r1(btnW - 1)}" height="${BTN_H - 1}" rx="6"/>`)
+  const sx = x + BTN_PAD
+  const sy = (H - STAR) / 2
+  out.push(glyph(icon, r1(sx), sy, STAR, 'gd'))
+  if (sparkles) {
+    const spots: [number, number, number][] = [
+      [sx + STAR + 0.8, sy - 0.6, 3],
+      [sx - 2, sy + 2, 2.2],
+      [sx + STAR + 1.4, sy + STAR - 2, 2],
+    ]
+    spots.slice(0, sparkles).forEach(([a, b, r], k) => out.push(sparkle(r1(a), r1(b), r, k * 0.7)))
+  }
+  out.push(
+    `<text class="ct" x="${r1(sx + STAR + 6 + sparkRoom)}" y="${H / 2 + 4.6}" font-size="${COUNT_FS}" font-weight="650">${escapeXml(input.count)}</text>`,
+  )
+  const W = Math.ceil(x + btnW + 1)
+
+  const id = hashId(`${input.title}|${input.count}|${theme}|${sparkles}`)
+  let style = css(id, PAL[theme === 'dark' ? 'dark' : 'light'])
+  if (theme === 'auto') style += `@media (prefers-color-scheme:dark){${css(id, PAL.dark)}}`
+  if (input.animate) {
+    style +=
+      `@keyframes ${id}t{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.4)}}` +
+      `.${id} .sp{transform-box:fill-box;transform-origin:center;animation:${id}t 2.4s ease-in-out infinite}` +
+      `@media (prefers-reduced-motion:reduce){.${id} .sp{animation:none}}`
+  }
+
+  const aria = escapeXml(`${input.title ? input.title + ': ' : ''}${input.count} stars`)
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" class="${id}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">`,
+    `<title>${aria}</title><style>${style}</style>`,
+    `<g font-family="${FONT_STACK}" text-rendering="geometricPrecision">${out.join('')}</g>`,
+    `</svg>`,
+  ].join('')
+}

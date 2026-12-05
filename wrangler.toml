@@ -1,0 +1,6 @@
+name = "githubstar"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Set with: wrangler secret put GITHUB_TOKEN
