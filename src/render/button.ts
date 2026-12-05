@@ -19,6 +19,8 @@ export interface ButtonInput {
   color?: string
   theme?: 'auto' | 'light' | 'dark'
   animate?: boolean
+  /** One bordered button, "[mark] Star on GitHub | ★ 12", instead of text beside a button. */
+  split?: boolean
 }
 
 const H = 30
@@ -34,9 +36,15 @@ const PAL = {
   dark: { mark: '#9198a1', title: '#9198a1', btnBg: '#212830', btnBd: '#3d444d', count: '#f0f6fc', gold: '#f2c94c', sp: '#f2c94c' },
 }
 
+/** The split button: a white (or dark) box, with the mark and text in the main text color. */
+const SPLIT_PAL = {
+  light: { ...PAL.light, mark: '#1f2328', title: '#1f2328', btnBg: '#ffffff' },
+  dark: { ...PAL.dark, mark: '#f0f6fc', title: '#f0f6fc', btnBg: '#212830' },
+}
+
 function css(id: string, p: (typeof PAL)['light']) {
   const s = `.${id}`
-  return `${s} .mk{color:${p.mark}}${s} .tt{fill:${p.title}}${s} .bb{fill:${p.btnBg};stroke:${p.btnBd}}${s} .ct{fill:${p.count}}${s} .gd{color:${p.gold}}${s} .sp{fill:${p.sp}}`
+  return `${s} .mk{color:${p.mark}}${s} .tt{fill:${p.title}}${s} .bb{fill:${p.btnBg};stroke:${p.btnBd}}${s} .ct{fill:${p.count}}${s} .dv{fill:${p.btnBd}}${s} .gd{color:${p.gold}}${s} .sp{fill:${p.sp}}`
 }
 
 function hashId(s: string): string {
@@ -64,12 +72,15 @@ export function renderButton(input: ButtonInput): string {
   const icon = input.icon ?? ICONS.star
   const sparkles = Math.max(0, Math.min(3, input.sparkles ?? 0))
 
-  const id = hashId(`${input.title}|${input.count}|${theme}|${sparkles}|${input.color ?? ''}`)
+  const id = hashId(`${input.title}|${input.count}|${theme}|${sparkles}|${input.color ?? ''}|${input.split ? 's' : ''}`)
+  const base = input.split ? SPLIT_PAL : PAL
   const pal = input.color
-    ? { light: { ...PAL.light, gold: input.color, sp: input.color }, dark: { ...PAL.dark, gold: input.color, sp: input.color } }
-    : PAL
+    ? { light: { ...base.light, gold: input.color, sp: input.color }, dark: { ...base.dark, gold: input.color, sp: input.color } }
+    : base
   const out: string[] = []
   let x = 1
+
+  if (input.split) return finish(input, id, pal, theme, splitBody(input, icon, sparkles, id))
 
   if (input.mark) {
     out.push(glyph(input.mark, x, (H - MARK) / 2, MARK, 'mk'))
@@ -108,15 +119,21 @@ export function renderButton(input: ButtonInput): string {
   out.push(
     `<text class="ct" x="${r1(sx + STAR + 6 + sparkRoom)}" y="${H / 2 + 4.6}" font-size="${COUNT_FS}" font-weight="650">${escapeXml(input.count)}</text>`,
   )
-  const W = Math.ceil(x + btnW + 1)
+  return finish(input, id, pal, theme, { body: out, width: Math.ceil(x + btnW + 1), sweep: btnW + 44 })
+}
 
+type Body = { body: string[]; width: number; sweep: number }
+
+function finish(input: ButtonInput, id: string, pal: typeof PAL, theme: 'auto' | 'light' | 'dark', b: Body): string {
+  const W = b.width
+  const out = b.body
   let style = css(id, pal[theme === 'dark' ? 'dark' : 'light'])
   if (theme === 'auto') style += `@media (prefers-color-scheme:dark){${css(id, pal.dark)}}`
   if (input.animate) {
     style +=
       `@keyframes ${id}t{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.4)}}` +
       `.${id} .sp{transform-box:fill-box;transform-origin:center;animation:${id}t 2.4s ease-in-out infinite}` +
-      `@keyframes ${id}s{0%{transform:translateX(0)}55%,100%{transform:translateX(${btnW + 44}px)}}` +
+      `@keyframes ${id}s{0%{transform:translateX(0)}55%,100%{transform:translateX(${b.sweep}px)}}` +
       `@keyframes ${id}i{0%,70%,100%{transform:scale(1) rotate(0)}78%{transform:scale(1.3) rotate(-12deg)}86%{transform:scale(.95) rotate(5deg)}}` +
       `.${id} .sh{animation:${id}s 3.2s ease-in-out infinite}` +
       `.${id} .ip{transform-box:fill-box;transform-origin:center;animation:${id}i 3.2s ease-in-out infinite}` +
@@ -130,4 +147,50 @@ export function renderButton(input: ButtonInput): string {
     `<g font-family="${FONT_STACK}" text-rendering="geometricPrecision">${out.join('')}</g>`,
     `</svg>`,
   ].join('')
+}
+
+// Split button: one bordered box holding the mark, the text, a divider, then the star and count.
+const S_PAD = 11
+const S_MARK = 16
+const S_FS = 13
+
+function splitBody(input: ButtonInput, icon: Glyph, sparkles: number, id: string): Body {
+  const out: string[] = []
+  const by = (H - BTN_H) / 2
+  let x = 1 + S_PAD
+  if (input.mark) {
+    out.push(glyph(input.mark, x, (H - S_MARK) / 2, S_MARK, 'mk'))
+    x += S_MARK + 7
+  }
+  if (input.title) {
+    out.push(`<text class="tt" x="${r1(x)}" y="${H / 2 + 4.6}" font-size="${S_FS}" font-weight="500">${escapeXml(input.title)}</text>`)
+    x += textWidth(input.title, S_FS) + 10
+    out.push(`<rect class="dv" x="${r1(x)}" y="${by + 6}" width="1" height="${BTN_H - 12}"/>`)
+    x += 11
+  }
+  const sx = x
+  const sy = (H - STAR) / 2
+  const sparkRoom = sparkles ? 3 : 0
+  const countW = textWidth(input.count, S_FS, true)
+  const W = Math.ceil(sx + STAR + 5 + sparkRoom + countW + S_PAD + 1)
+  const box = `x="0.5" y="${by + 0.5}" width="${W - 1}" height="${BTN_H - 1}" rx="7"`
+  out.unshift(`<rect class="bb" ${box}/>`)
+  if (input.animate) {
+    out.push(
+      `<clipPath id="${id}k"><rect ${box}/></clipPath>` +
+        `<linearGradient id="${id}g" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+        `<g clip-path="url(#${id}k)"><rect class="sh" x="-30" y="${by}" width="22" height="${BTN_H}" fill="url(#${id}g)"/></g>`,
+    )
+  }
+  out.push(`<g class="ip">${glyph(icon, r1(sx), sy, STAR, 'gd')}</g>`)
+  if (sparkles) {
+    const spots: [number, number, number][] = [
+      [sx + STAR + 0.8, sy - 0.6, 3],
+      [sx - 2, sy + 2, 2.2],
+      [sx + STAR + 1.4, sy + STAR - 2, 2],
+    ]
+    spots.slice(0, sparkles).forEach(([a, b, r], k) => out.push(sparkle(r1(a), r1(b), r, k * 0.7)))
+  }
+  out.push(`<text class="ct" x="${r1(sx + STAR + 5 + sparkRoom)}" y="${H / 2 + 4.6}" font-size="${S_FS}" font-weight="600">${escapeXml(input.count)}</text>`)
+  return { body: out, width: W, sweep: W + 44 }
 }

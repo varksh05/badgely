@@ -26,8 +26,8 @@ export interface BadgeData {
   pulse?: boolean
   /** Several stats in one chip; overrides label/message/icon when present. */
   parts?: BadgePart[]
-  /** 'button' renders the "owner/repo [★ 12]" layout instead of a chip. */
-  layout?: 'button'
+  /** 'button' renders "owner/repo [★ 12]"; 'star' renders one "Star on GitHub | ★ 12" button. */
+  layout?: 'button' | 'star'
   /** Text beside the button layout. */
   title?: string
   /** Seconds the result may be cached for. */

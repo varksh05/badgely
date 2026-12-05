@@ -141,6 +141,13 @@ export const github: Record<string, Handler> = {
     return { layout: 'button', title: r.full_name, message: metric(n), logo: 'github', sparkles: milestone(n) }
   },
 
+  // One GitHub-style button:  [mark Star on GitHub | ★ 12 ]
+  '/github/star/:owner/:repo': async (p, _q, env) => {
+    const r = await api(repo(p), env)
+    const n: number = r.stargazers_count
+    return { layout: 'star', title: 'Star on GitHub', message: metric(n), logo: 'github', sparkles: milestone(n) }
+  },
+
   // Several stats in one chip: ★ 33k · fork 1.1k · ● TypeScript
   '/github/repo/:owner/:repo': async (p, _q, env) => {
     const r = await api(repo(p), env)

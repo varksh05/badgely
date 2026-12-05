@@ -45,6 +45,7 @@ ${table(
   ['Badge', 'Path', 'Example'],
   [
     ['Star button', c('/github/button/:owner/:repo'), badge(`/github/button/${R}`, 'Star button', 30)],
+    ['Star on GitHub button', c('/github/star/:owner/:repo'), badge(`/github/star/${R}`, 'Star on GitHub button', 30)],
     ['Stars', c('/github/stars/:owner/:repo'), badge(`/github/stars/${R}`, 'Stars')],
     ['Repo card', c('/github/repo/:owner/:repo'), badge(`/github/repo/${R}`, 'Repo card')],
     ['Forks', c('/github/forks/:owner/:repo'), badge(`/github/forks/${R}`, 'Forks')],
