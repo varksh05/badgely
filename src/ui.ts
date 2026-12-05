@@ -149,12 +149,19 @@ export const BASE_CSS = /* css */ `
   .foot-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 40px; padding: 48px 0 36px; }
   .foot-brand .brand { color: var(--ink); }
   .foot-brand p { margin: 12px 0 18px; max-width: 32ch; line-height: 1.55; }
-  .foot-gh { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px;
-    background: var(--bg); color: var(--ink) !important; font-size: 13px; font-weight: 500; }
-  .foot-gh:hover { background: var(--hover); }
-  .foot-gh .count { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; margin-left: 2px; border-left: 1px solid var(--line);
-    font-variant-numeric: tabular-nums; }
-  .foot-gh .count svg { width: 12px; height: 12px; color: #f59e0b; }
+  /* The footer star button is our own /github/star badge. An <img> can't see the site's
+     theme switch, so both themes are loaded and CSS shows the one that matches.
+     Bump the v= in their URLs after changing the badge's look, so browsers drop cached copies. */
+  .foot-badge { display: inline-flex; border-radius: 8px; transition: opacity .15s; }
+  .foot-badge:hover { opacity: .8; }
+  .foot-badge img { display: block; height: 37px; width: auto; }
+  .foot-badge .dk { display: none; }
+  :root[data-theme="dark"] .foot-badge .lt { display: none; }
+  :root[data-theme="dark"] .foot-badge .dk { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .foot-badge .lt { display: none; }
+    :root:not([data-theme="light"]) .foot-badge .dk { display: block; }
+  }
   .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .foot-cols div { display: grid; gap: 10px; align-content: start; }
   .foot-cols h4 { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--ink); }
@@ -219,7 +226,7 @@ export function siteFooter(): string {
     <div class="foot-brand">
       <a class="brand" href="/">${BRAND_STAR}<span>Badgely<span class="tld">.dev</span></span></a>
       <p>Modern README badges that follow your reader’s theme. One URL, no sign-up.</p>
-      <a class="foot-gh" href="${REPO_URL}" ${ext}>${ICON_GITHUB}<span>Star on GitHub</span><span class="count" data-stars hidden>${ICON_STAR}<span aria-hidden="true"></span></span></a>
+      <a class="foot-badge" href="${REPO_URL}" ${ext}><img class="lt" src="/github/star/varksh05/badgely?theme=light&amp;v=4" alt="Star on GitHub" height="37"><img class="dk" src="/github/star/varksh05/badgely?theme=dark&amp;v=4" alt="Star on GitHub" height="37"></a>
     </div>
     <nav class="foot-cols" aria-label="Footer">
       <div><h4>Product</h4><a href="/builder">Builder</a><a href="/#features">Features</a><a href="/docs#styles">Styles</a></div>

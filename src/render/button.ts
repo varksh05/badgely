@@ -38,8 +38,8 @@ const PAL = {
 
 /** The split button: a white (or dark) box, with the mark and text in the main text color. */
 const SPLIT_PAL = {
-  light: { ...PAL.light, mark: '#1f2328', title: '#1f2328', btnBg: '#ffffff' },
-  dark: { ...PAL.dark, mark: '#f0f6fc', title: '#f0f6fc', btnBg: '#212830' },
+  light: { ...PAL.light, mark: '#1f2328', title: '#1f2328', btnBg: '#ffffff', btnBd: '#d1d9e0', count: '#1f2328', gold: '#f59e0b', sp: '#f59e0b' },
+  dark: { ...PAL.dark, mark: '#f0f6fc', title: '#f0f6fc', btnBg: '#0d1117', btnBd: '#3d444d', count: '#f0f6fc', gold: '#f59e0b', sp: '#f59e0b' },
 }
 
 function css(id: string, p: (typeof PAL)['light']) {
@@ -122,10 +122,11 @@ export function renderButton(input: ButtonInput): string {
   return finish(input, id, pal, theme, { body: out, width: Math.ceil(x + btnW + 1), sweep: btnW + 44 })
 }
 
-type Body = { body: string[]; width: number; sweep: number }
+type Body = { body: string[]; width: number; height?: number; sweep: number }
 
 function finish(input: ButtonInput, id: string, pal: typeof PAL, theme: 'auto' | 'light' | 'dark', b: Body): string {
   const W = b.width
+  const Ht = b.height ?? H
   const out = b.body
   let style = css(id, pal[theme === 'dark' ? 'dark' : 'light'])
   if (theme === 'auto') style += `@media (prefers-color-scheme:dark){${css(id, pal.dark)}}`
@@ -142,7 +143,7 @@ function finish(input: ButtonInput, id: string, pal: typeof PAL, theme: 'auto' |
 
   const aria = escapeXml(`${input.title ? input.title + ': ' : ''}${input.count} stars`)
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" class="${id}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" class="${id}" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${aria}">`,
     `<title>${aria}</title><style>${style}</style>`,
     `<g font-family="${FONT_STACK}" text-rendering="geometricPrecision">${out.join('')}</g>`,
     `</svg>`,
@@ -150,47 +151,51 @@ function finish(input: ButtonInput, id: string, pal: typeof PAL, theme: 'auto' |
 }
 
 // Split button: one bordered box holding the mark, the text, a divider, then the star and count.
-const S_PAD = 11
+// Sized to match the site footer's HTML button: 12px side padding, 8px gaps, 13px text,
+// a 16px mark and a 12px star.
+const S_PAD = 12
+const S_H = 37
 const S_MARK = 16
+const S_STAR = 12
 const S_FS = 13
 
 function splitBody(input: ButtonInput, icon: Glyph, sparkles: number, id: string): Body {
   const out: string[] = []
-  const by = (H - BTN_H) / 2
+  const baseline = S_H / 2 + 4.6
   let x = 1 + S_PAD
   if (input.mark) {
-    out.push(glyph(input.mark, x, (H - S_MARK) / 2, S_MARK, 'mk'))
-    x += S_MARK + 7
+    out.push(glyph(input.mark, x, (S_H - S_MARK) / 2, S_MARK, 'mk'))
+    x += S_MARK + 8
   }
   if (input.title) {
-    out.push(`<text class="tt" x="${r1(x)}" y="${H / 2 + 4.6}" font-size="${S_FS}" font-weight="500">${escapeXml(input.title)}</text>`)
+    out.push(`<text class="tt" x="${r1(x)}" y="${baseline}" font-size="${S_FS}" font-weight="500">${escapeXml(input.title)}</text>`)
     x += textWidth(input.title, S_FS) + 10
-    out.push(`<rect class="dv" x="${r1(x)}" y="${by + 6}" width="1" height="${BTN_H - 12}"/>`)
-    x += 11
+    out.push(`<rect class="dv" x="${r1(x)}" y="8" width="1" height="${S_H - 16}"/>`)
+    x += 9
   }
   const sx = x
-  const sy = (H - STAR) / 2
+  const sy = (S_H - S_STAR) / 2
   const sparkRoom = sparkles ? 3 : 0
   const countW = textWidth(input.count, S_FS, true)
-  const W = Math.ceil(sx + STAR + 5 + sparkRoom + countW + S_PAD + 1)
-  const box = `x="0.5" y="${by + 0.5}" width="${W - 1}" height="${BTN_H - 1}" rx="7"`
+  const W = Math.ceil(sx + S_STAR + 4 + sparkRoom + countW + S_PAD + 1)
+  const box = `x="0.5" y="0.5" width="${W - 1}" height="${S_H - 1}" rx="8"`
   out.unshift(`<rect class="bb" ${box}/>`)
   if (input.animate) {
     out.push(
       `<clipPath id="${id}k"><rect ${box}/></clipPath>` +
         `<linearGradient id="${id}g" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
-        `<g clip-path="url(#${id}k)"><rect class="sh" x="-30" y="${by}" width="22" height="${BTN_H}" fill="url(#${id}g)"/></g>`,
+        `<g clip-path="url(#${id}k)"><rect class="sh" x="-30" y="0" width="22" height="${S_H}" fill="url(#${id}g)"/></g>`,
     )
   }
-  out.push(`<g class="ip">${glyph(icon, r1(sx), sy, STAR, 'gd')}</g>`)
+  out.push(`<g class="ip">${glyph(icon, r1(sx), sy, S_STAR, 'gd')}</g>`)
   if (sparkles) {
     const spots: [number, number, number][] = [
-      [sx + STAR + 0.8, sy - 0.6, 3],
-      [sx - 2, sy + 2, 2.2],
-      [sx + STAR + 1.4, sy + STAR - 2, 2],
+      [sx + S_STAR + 0.8, sy - 0.6, 2.6],
+      [sx - 2, sy + 2, 2],
+      [sx + S_STAR + 1.4, sy + S_STAR - 2, 1.8],
     ]
     spots.slice(0, sparkles).forEach(([a, b, r], k) => out.push(sparkle(r1(a), r1(b), r, k * 0.7)))
   }
-  out.push(`<text class="ct" x="${r1(sx + STAR + 5 + sparkRoom)}" y="${H / 2 + 4.6}" font-size="${S_FS}" font-weight="600">${escapeXml(input.count)}</text>`)
-  return { body: out, width: W, sweep: W + 44 }
+  out.push(`<text class="ct" x="${r1(sx + S_STAR + 4 + sparkRoom)}" y="${baseline}" font-size="${S_FS}" font-weight="500">${escapeXml(input.count)}</text>`)
+  return { body: out, width: W, height: S_H, sweep: W + 44 }
 }
