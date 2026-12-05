@@ -108,6 +108,7 @@ ${table(
   ['Option', 'Values', 'Default', 'What it does'],
   [
     [c('style'), 'soft · solid · mono · outline · neon', c('soft'), 'The look of the chip.'],
+    [c('radius'), '0–11', 'pill (mono: 6)', 'Corner radius in pixels: ' + c('radius=0') + ' is square, ' + c('radius=6') + ' gives small rounded corners, 11 is a full pill. Badges only, not the star buttons.'],
     [c('theme'), 'auto · light · dark', c('auto'), 'auto follows the reader’s system theme. Force one if your page has a fixed background.'],
     [c('color'), 'name, hex, rgb(), hsl()', 'per badge', 'Accent color. Status: brightgreen, green, yellowgreen, yellow, orange, red. Colors: blue, sky, cyan, teal, emerald, lime, gold, amber, rose, pink, fuchsia, purple, violet, indigo, brown. Neutral: slate, grey, lightgrey, black. Or any hex, e.g. ' + c('color=ff6600') + '. On the star button it recolors the star, which is gold by default.'],
     [c('label'), 'any text, or empty', 'per badge', 'Replace the label. On the star button it replaces the repo name; ' + c('label=') + ' hides it.'],

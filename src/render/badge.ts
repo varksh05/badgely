@@ -48,6 +48,8 @@ export interface BadgeInput {
   delta?: { value: string; color?: string }
   /** Replace the first icon with a live status dot. */
   pulse?: boolean
+  /** Corner radius in px, 0 (square) to 11 (full pill). Default: pill, or 6 for mono. */
+  radius?: number
 }
 
 // --- geometry ---------------------------------------------------------------
@@ -196,6 +198,14 @@ function sparkle(cx: number, cy: number, r: number, delay: number): string {
 const r1 = (n: number) => Math.round(n * 10) / 10
 const SHEEN = 22
 
+/** A usable corner radius, or undefined to keep the style's own. Clamped to 0 (square) … H / 2 (pill). */
+export function toRadius(v: unknown): number | undefined {
+  if (v === null || v === undefined || v === '') return undefined
+  const n = Number(v)
+  if (!Number.isFinite(n)) return undefined
+  return Math.round(Math.max(0, Math.min(H / 2, n)) * 2) / 2
+}
+
 // --- render -----------------------------------------------------------------
 export function renderBadge(input: BadgeInput): string {
   const style = input.style ?? 'soft'
@@ -221,8 +231,8 @@ export function renderBadge(input: BadgeInput): string {
   const contentW =
     measured.reduce((s, m) => s + m.width, 0) + (measured.length - 1) * SEP * 2 + (chipW ? 6 + chipW : 0)
   const W = Math.ceil(PAD * 2 + contentW)
-  const R = style === 'mono' ? 6 : H / 2
-  const id = hashId(`${style}|${theme}|${accent}|${chipColor}|${JSON.stringify(parts.map((p) => [p.label, p.value]))}`)
+  const R = toRadius(input.radius) ?? (style === 'mono' ? 6 : H / 2)
+  const id = hashId(`${style}|${theme}|${R}|${accent}|${chipColor}|${JSON.stringify(parts.map((p) => [p.label, p.value]))}`)
 
   // Draw.
   const out: string[] = []
@@ -262,7 +272,7 @@ export function renderBadge(input: BadgeInput): string {
   if (input.delta && chipW) {
     const cx = x + 6
     const cy = (H - CHIP_H) / 2
-    out.push(`<rect class="cb" x="${r1(cx)}" y="${cy}" width="${r1(chipW)}" height="${CHIP_H}" rx="${CHIP_H / 2}"/>`)
+    out.push(`<rect class="cb" x="${r1(cx)}" y="${cy}" width="${r1(chipW)}" height="${CHIP_H}" rx="${Math.min(CHIP_H / 2, Math.max(0, R - 3))}"/>`)
     out.push(
       `<text class="cf" x="${r1(cx + CHIP_PAD)}" y="${cy + 11.5}" font-size="${CHIP_FS}" font-weight="650">${escapeXml(input.delta.value)}</text>`,
     )
@@ -290,7 +300,7 @@ export function renderBadge(input: BadgeInput): string {
   // Background.
   const defs: string[] = []
   let bg = `<rect class="bg" width="${W}" height="${H}" rx="${R}"/>`
-  let border = `<rect class="bd" x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="${R - 0.5}" fill="none"/>`
+  let border = `<rect class="bd" x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="${Math.max(0, R - 0.5)}" fill="none"/>`
   if (style === 'solid') {
     defs.push(
       `<linearGradient id="${id}s" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`,
@@ -301,8 +311,8 @@ export function renderBadge(input: BadgeInput): string {
       `<clipPath id="${id}c"><rect width="${W}" height="${H}" rx="${R}"/></clipPath>`,
       `<filter id="${id}f" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>`,
     )
-    bg += `<g clip-path="url(#${id}c)"><rect class="bd" x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${R - 1}" fill="none" stroke-width="3" stroke-opacity=".75" filter="url(#${id}f)"/></g>`
-    border = `<rect class="bd" x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${R - 1}" fill="none" stroke-width="1.2"/>`
+    bg += `<g clip-path="url(#${id}c)"><rect class="bd" x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${Math.max(0, R - 1)}" fill="none" stroke-width="3" stroke-opacity=".75" filter="url(#${id}f)"/></g>`
+    border = `<rect class="bd" x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${Math.max(0, R - 1)}" fill="none" stroke-width="1.2"/>`
   }
 
   const aria = escapeXml(

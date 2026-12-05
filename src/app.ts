@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono'
 import { etag } from 'hono/etag'
-import { renderBadge, STYLES, toStyle, type Part, type Theme } from './render/badge.js'
+import { renderBadge, STYLES, toRadius, toStyle, type Part, type Theme } from './render/badge.js'
 import { renderButton } from './render/button.js'
 import { normalizeColor } from './render/color.js'
 import { findIcon, HUGEICON_NAMES, ICONS, type Glyph } from './render/icons.js'
@@ -101,6 +101,7 @@ function respond(c: Context, data: BadgeData, q: URLSearchParams, format: 'svg' 
     parts,
     color,
     style: toStyle(q.get('style')),
+    radius: toRadius(q.get('radius')),
     theme: themeValue,
     animate: truthy(q.get('animate')),
     sparkles: showSparkles ? data.sparkles : 0,

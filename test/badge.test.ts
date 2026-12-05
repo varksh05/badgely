@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { app } from '../src/app.js'
-import { renderBadge, STYLES, toStyle } from '../src/render/badge.js'
+import { renderBadge, STYLES, toRadius, toStyle } from '../src/render/badge.js'
 import { renderButton } from '../src/render/button.js'
 import { mix, normalizeColor, textColorFor, tone } from '../src/render/color.js'
 import { ICONS } from '../src/render/icons.js'
@@ -45,6 +45,19 @@ describe('renderBadge', () => {
     expect(svg.startsWith('<svg')).toBe(true)
     expect(svg.endsWith('</svg>')).toBe(true)
     expect(svg).toContain('aria-label="stars: 33k"')
+  })
+
+  it('takes a corner radius, clamped to square … pill', () => {
+    const bg = (svg: string) => svg.match(/<rect class="bg"[^>]*rx="([\d.]+)"/)?.[1]
+    expect(bg(renderBadge({ parts: [star] }))).toBe('11')
+    expect(bg(renderBadge({ parts: [star], style: 'mono' }))).toBe('6')
+    expect(bg(renderBadge({ parts: [star], radius: 4 }))).toBe('4')
+    expect(bg(renderBadge({ parts: [star], radius: 0, style: 'neon' }))).toBe('0')
+    expect(renderBadge({ parts: [star], radius: 0, style: 'neon' })).not.toMatch(/rx="-/)
+    expect(toRadius('99')).toBe(11)
+    expect(toRadius('-3')).toBe(0)
+    expect(toRadius('abc')).toBeUndefined()
+    expect(toRadius(null)).toBeUndefined()
   })
 
   it('adapts to dark mode unless a theme is forced', () => {
@@ -160,6 +173,8 @@ describe('http', () => {
   }
 
   it('serves static badges with long caching', async () => {
+    const sq = await (await app.request('/badge/build-passing-green?radius=3')).text()
+    expect(sq).toMatch(/<rect class="bg"[^>]*rx="3"/)
     const res = await app.request('/badge/build-passing-green?icon=check&style=neon')
     expect(res.headers.get('content-type')).toContain('image/svg+xml')
     expect(res.headers.get('cache-control')).toContain('max-age=86400')
