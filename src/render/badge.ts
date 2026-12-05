@@ -180,7 +180,7 @@ function icon(g: Glyph, x: number, y: number, size: number, tint: string | undef
   const k = size / 24
   const paint =
     g.mode === 'stroke'
-      ? 'fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"'
+      ? `fill="none" stroke="currentColor" stroke-width="${g.strokeWidth ?? 2.25}" stroke-linecap="round" stroke-linejoin="round"`
       : 'fill="currentColor"'
   const fixed = tint && tint !== 'gold' ? normalizeColor(tint) : undefined
   const cls = tint === 'gold' ? 'gd' : 'ic'
@@ -194,6 +194,7 @@ function sparkle(cx: number, cy: number, r: number, delay: number): string {
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10
+const SHEEN = 22
 
 // --- render -----------------------------------------------------------------
 export function renderBadge(input: BadgeInput): string {
@@ -237,7 +238,7 @@ export function renderBadge(input: BadgeInput): string {
       out.push(`<circle class="ic" cx="${cx}" cy="${H / 2}" r="3.5" fill="currentColor"/>`)
     } else if (m.part.icon) {
       const iy = (H - ICON) / 2
-      out.push(icon(m.part.icon, r1(x), iy, ICON, m.part.tint))
+      out.push(`<g class="${i === 0 ? 'ip' : ''}">${icon(m.part.icon, r1(x), iy, ICON, m.part.tint)}</g>`)
       if (i === 0 && sparkles) {
         const spots: [number, number, number][] = [
           [x + ICON + 0.5, iy - 0.2, 3],
@@ -278,7 +279,12 @@ export function renderBadge(input: BadgeInput): string {
       `@keyframes ${id}p{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}` +
       `.${id} .sp{transform-box:fill-box;transform-origin:center;animation:${id}t 2.4s ease-in-out infinite}` +
       `.${id} .pr{transform-box:fill-box;transform-origin:center;animation:${id}p 1.6s ease-out infinite}` +
-      `@media (prefers-reduced-motion:reduce){.${id} .sp,.${id} .pr{animation:none}}`
+      // Every animated badge gets a light sweep and a small pop on its first icon.
+      `@keyframes ${id}s{0%{transform:translateX(0)}55%,100%{transform:translateX(${W + SHEEN * 2}px)}}` +
+      `@keyframes ${id}i{0%,70%,100%{transform:scale(1) rotate(0)}78%{transform:scale(1.25) rotate(-10deg)}86%{transform:scale(.95) rotate(4deg)}}` +
+      `.${id} .sh{animation:${id}s 3.2s ease-in-out infinite}` +
+      `.${id} .ip{transform-box:fill-box;transform-origin:center;animation:${id}i 3.2s ease-in-out infinite}` +
+      `@media (prefers-reduced-motion:reduce){.${id} .sp,.${id} .pr,.${id} .sh,.${id} .ip{animation:none}.${id} .sh{display:none}}`
   }
 
   // Background.
@@ -309,6 +315,9 @@ export function renderBadge(input: BadgeInput): string {
     `<style>${style_}</style>`,
     defs.length ? `<defs>${defs.join('')}</defs>` : '',
     bg,
+    input.animate
+      ? `<clipPath id="${id}k"><rect width="${W}" height="${H}" rx="${R}"/></clipPath><linearGradient id="${id}g" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><g clip-path="url(#${id}k)"><rect class="sh" x="${-SHEEN * 1.5}" width="${SHEEN}" height="${H}" fill="url(#${id}g)"/></g>`
+      : '',
     border,
     `<g font-family="${FONT_STACK}" font-size="${FS}" text-rendering="geometricPrecision">${out.join('')}</g>`,
     `</svg>`,

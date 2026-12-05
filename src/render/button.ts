@@ -15,6 +15,8 @@ export interface ButtonInput {
   /** Icon inside the button (star by default). */
   icon?: Glyph
   sparkles?: number
+  /** Star (icon) and sparkle color, as a hex like #f59e0b. Defaults to GitHub gold. */
+  color?: string
   theme?: 'auto' | 'light' | 'dark'
   animate?: boolean
 }
@@ -46,7 +48,7 @@ function hashId(s: string): string {
 function glyph(g: Glyph, x: number, y: number, size: number, cls: string) {
   const paint =
     g.mode === 'stroke'
-      ? 'fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"'
+      ? `fill="none" stroke="currentColor" stroke-width="${g.strokeWidth ?? 2.25}" stroke-linecap="round" stroke-linejoin="round"`
       : 'fill="currentColor"'
   return `<g class="${cls}" transform="translate(${x} ${y}) scale(${size / 24})" ${paint}>${g.body}</g>`
 }
@@ -62,6 +64,10 @@ export function renderButton(input: ButtonInput): string {
   const icon = input.icon ?? ICONS.star
   const sparkles = Math.max(0, Math.min(3, input.sparkles ?? 0))
 
+  const id = hashId(`${input.title}|${input.count}|${theme}|${sparkles}|${input.color ?? ''}`)
+  const pal = input.color
+    ? { light: { ...PAL.light, gold: input.color, sp: input.color }, dark: { ...PAL.dark, gold: input.color, sp: input.color } }
+    : PAL
   const out: string[] = []
   let x = 1
 
@@ -82,7 +88,15 @@ export function renderButton(input: ButtonInput): string {
   out.push(`<rect class="bb" x="${r1(x + 0.5)}" y="${by + 0.5}" width="${r1(btnW - 1)}" height="${BTN_H - 1}" rx="6"/>`)
   const sx = x + BTN_PAD
   const sy = (H - STAR) / 2
-  out.push(glyph(icon, r1(sx), sy, STAR, 'gd'))
+  if (input.animate) {
+    // A light sweep across the button, clipped to its shape.
+    out.push(
+      `<clipPath id="${id}k"><rect x="${r1(x + 0.5)}" y="${by + 0.5}" width="${r1(btnW - 1)}" height="${BTN_H - 1}" rx="6"/></clipPath>` +
+        `<linearGradient id="${id}g" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+        `<g clip-path="url(#${id}k)"><rect class="sh" x="${r1(x - 30)}" y="${by}" width="22" height="${BTN_H}" fill="url(#${id}g)"/></g>`,
+    )
+  }
+  out.push(`<g class="ip">${glyph(icon, r1(sx), sy, STAR, 'gd')}</g>`)
   if (sparkles) {
     const spots: [number, number, number][] = [
       [sx + STAR + 0.8, sy - 0.6, 3],
@@ -96,14 +110,17 @@ export function renderButton(input: ButtonInput): string {
   )
   const W = Math.ceil(x + btnW + 1)
 
-  const id = hashId(`${input.title}|${input.count}|${theme}|${sparkles}`)
-  let style = css(id, PAL[theme === 'dark' ? 'dark' : 'light'])
-  if (theme === 'auto') style += `@media (prefers-color-scheme:dark){${css(id, PAL.dark)}}`
+  let style = css(id, pal[theme === 'dark' ? 'dark' : 'light'])
+  if (theme === 'auto') style += `@media (prefers-color-scheme:dark){${css(id, pal.dark)}}`
   if (input.animate) {
     style +=
       `@keyframes ${id}t{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.4)}}` +
       `.${id} .sp{transform-box:fill-box;transform-origin:center;animation:${id}t 2.4s ease-in-out infinite}` +
-      `@media (prefers-reduced-motion:reduce){.${id} .sp{animation:none}}`
+      `@keyframes ${id}s{0%{transform:translateX(0)}55%,100%{transform:translateX(${btnW + 44}px)}}` +
+      `@keyframes ${id}i{0%,70%,100%{transform:scale(1) rotate(0)}78%{transform:scale(1.3) rotate(-12deg)}86%{transform:scale(.95) rotate(5deg)}}` +
+      `.${id} .sh{animation:${id}s 3.2s ease-in-out infinite}` +
+      `.${id} .ip{transform-box:fill-box;transform-origin:center;animation:${id}i 3.2s ease-in-out infinite}` +
+      `@media (prefers-reduced-motion:reduce){.${id} .sp,.${id} .sh,.${id} .ip{animation:none}.${id} .sh{display:none}}`
   }
 
   const aria = escapeXml(`${input.title ? input.title + ': ' : ''}${input.count} stars`)

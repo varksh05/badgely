@@ -1,9 +1,9 @@
+import { githubAuth } from './github-auth.js'
 import { age, BadgeError, fetchJson, metric, milestone, version, type Env, type Handler } from './core.js'
 
-function api(path: string, env: Env, ttl = 600, accept = 'application/vnd.github+json') {
+async function api(path: string, env: Env, ttl = 600, accept = 'application/vnd.github+json'): Promise<any> {
   const headers: Record<string, string> = { accept, 'x-github-api-version': '2022-11-28' }
-  if (env.GITHUB_TOKEN) headers.authorization = `Bearer ${env.GITHUB_TOKEN}`
-  return fetchJson(`https://api.github.com${path}`, { headers, ttl })
+  return fetchJson(`https://api.github.com${path}`, { headers, ttl, auth: await githubAuth(env) })
 }
 
 const repo = (p: Record<string, string>) => `/repos/${encodeURIComponent(p.owner)}/${encodeURIComponent(p.repo)}`

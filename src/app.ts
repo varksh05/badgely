@@ -2,14 +2,16 @@ import { Hono, type Context } from 'hono'
 import { etag } from 'hono/etag'
 import { renderBadge, STYLES, toStyle, type Part, type Theme } from './render/badge.js'
 import { renderButton } from './render/button.js'
-import { findIcon, ICONS, type Glyph } from './render/icons.js'
+import { normalizeColor } from './render/color.js'
+import { findIcon, HUGEICON_NAMES, ICONS, type Glyph } from './render/icons.js'
 import { findLogo } from './render/logos.js'
 import { BadgeError, type BadgeData, type Env, type Handler } from './services/core.js'
 import { github } from './services/github.js'
 import { npm } from './services/npm.js'
 import { endpoint, staticBadges } from './services/static.js'
-import { builderPage } from './page.js'
+import { builderPage, homePage } from './page.js'
 import { docsPage } from './docs.js'
+import { mountDonation } from './donate.js'
 
 const DEFAULT_CACHE = 300
 const STATIC_CACHE = 86_400
@@ -18,7 +20,13 @@ const ERROR_CACHE = 60
 function envOf(c: Context): Env {
   const fromBindings = (c.env ?? {}) as Env
   const fromProcess = (globalThis as any).process?.env ?? {}
-  return { GITHUB_TOKEN: fromBindings.GITHUB_TOKEN ?? fromProcess.GITHUB_TOKEN }
+  const pick = (k: 'GITHUB_TOKEN' | 'GITHUB_CLIENT_ID' | 'GITHUB_CLIENT_SECRET') => fromBindings[k] ?? fromProcess[k]
+  return {
+    GITHUB_TOKEN: pick('GITHUB_TOKEN'),
+    GITHUB_CLIENT_ID: pick('GITHUB_CLIENT_ID'),
+    GITHUB_CLIENT_SECRET: pick('GITHUB_CLIENT_SECRET'),
+    TOKENS: fromBindings.TOKENS,
+  }
 }
 
 /** Resolve an icon: interface icon name first, then a brand logo slug. */
@@ -71,8 +79,12 @@ function respond(c: Context, data: BadgeData, q: URLSearchParams, format: 'svg' 
     return c.body(
       renderButton({
         title: q.has('label') ? q.get('label')! : (data.title ?? ''),
-        mark: glyphFor(q.get('icon') ?? undefined, logoName ?? undefined),
+        // ?logo= swaps the GitHub mark; ?icon= swaps the star inside the button.
+        mark: glyphFor(undefined, q.get('logo') ?? data.logo),
+        icon: findIcon(q.get('icon') ?? undefined),
         count: data.message,
+        // ?color= recolors the star (and sparkles); the default stays GitHub gold.
+        color: normalizeColor(q.get('color')),
         sparkles: showSparkles ? data.sparkles : 0,
         theme: themeValue,
         animate: truthy(q.get('animate')),
@@ -136,11 +148,16 @@ export const app = new Hono()
 app.use('*', etag({ weak: true }))
 
 // Site pages revalidate every time (cheap thanks to the ETag), so deploys show up at once.
+app.get('/', (c) => {
+  c.header('cache-control', 'no-cache')
+  const env = envOf(c)
+  return c.html(homePage({ lending: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) }))
+})
 const page = (html: () => string) => (c: Context) => {
   c.header('cache-control', 'no-cache')
   return c.html(html())
 }
-app.get('/', page(builderPage))
+app.get('/builder', page(builderPage))
 app.get('/docs', page(docsPage))
 app.get('/health', (c) => c.json({ ok: true }))
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#e3a008">${ICONS.star.body}</svg>`
@@ -151,8 +168,26 @@ app.get('/favicon.svg', (c) => {
 })
 app.get('/favicon.ico', (c) => c.redirect('/favicon.svg', 301))
 app.get('/styles', (c) => c.json(STYLES))
-app.get('/icons', (c) => c.json(Object.keys(ICONS)))
+// Icon names for pickers: our built-ins, plus every free Hugeicons icon.
+app.get('/icons', (c) => {
+  c.header('cache-control', 'public, max-age=86400')
+  return c.json({ builtin: Object.keys(ICONS), hugeicons: HUGEICON_NAMES })
+})
+// One icon as a plain 24×24 SVG (used as a CSS mask for previews, so it takes the page's text color).
+app.get('/icon/:name', (c) => {
+  const name = c.req.param('name').replace(/\.svg$/, '')
+  const g = findIcon(name)
+  if (!g) return c.notFound()
+  const paint =
+    g.mode === 'stroke'
+      ? `fill="none" stroke="#000" stroke-width="${g.strokeWidth ?? 2.25}" stroke-linecap="round" stroke-linejoin="round"`
+      : 'fill="#000"'
+  c.header('content-type', 'image/svg+xml')
+  c.header('cache-control', 'public, max-age=604800, immutable')
+  return c.body(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="#000" ${paint}>${g.body}</svg>`)
+})
 
+mountDonation(app, envOf)
 mount(app, staticBadges, { family: 'badge', cache: STATIC_CACHE })
 mount(app, endpoint, { family: 'endpoint', cache: DEFAULT_CACHE })
 mount(app, github, { family: 'github', cache: DEFAULT_CACHE })
