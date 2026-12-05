@@ -40,7 +40,7 @@ const PAGE_CSS = /* css */ `
   .hero-copy { min-width: 0; }
   .pill { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 4px 12px; border: 1px solid var(--line);
     border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 14px; }
-  .pill svg { color: var(--accent); width: 14px; height: 14px; }
+  .pill svg { color: var(--star); width: 14px; height: 14px; }
   .hero h1 { margin: 0; font-size: clamp(36px, 5.2vw, 50px); font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; }
   .lead { margin: 20px 0 0; max-width: 36rem; color: var(--muted); font-size: 18px; line-height: 1.6; }
   .actions { margin-top: 32px; display: grid; gap: 12px; width: fit-content; max-width: 100%; }
