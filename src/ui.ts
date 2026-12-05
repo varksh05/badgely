@@ -23,7 +23,7 @@ export const SHIELDS_URL = 'https://shields.io'
 export const SHIELDS_REPO = 'https://github.com/badges/shields'
 export const SHIELDS_SPONSOR = 'https://opencollective.com/shields'
 
-export const REPO_URL = 'https://github.com/varksh05/githubstar'
+export const REPO_URL = 'https://github.com/varksh05/badgely'
 
 /** GitHub Primer dark colors, used for the system dark mode and for the manual "dark" choice. */
 const DARK_TOKENS = `
@@ -189,7 +189,7 @@ const ICON_CHEVRON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none
 export function topbar(active: 'home' | 'builder' | 'docs' = 'home'): string {
   const cur = (k: string) => (k === active ? ' aria-current="page"' : '')
   const gh = (count: string) =>
-    `<a class="gh" href="${REPO_URL}" target="_blank" rel="noreferrer noopener">${ICON_GITHUB}<span class="repo">varksh05/githubstar</span><span class="count" ${count} hidden>${ICON_STAR}<span></span></span></a>`
+    `<a class="gh" href="${REPO_URL}" target="_blank" rel="noreferrer noopener">${ICON_GITHUB}<span class="repo">varksh05/badgely</span><span class="count" ${count} hidden>${ICON_STAR}<span></span></span></a>`
   return `<header class="topbar"><div class="wrap"><nav aria-label="Main">
   <a class="brand" href="/">${BRAND_STAR}<span>Badgely<span class="tld">.dev</span></span></a>
   <a class="navlink" href="/builder"${cur('builder')}>Builder</a>
@@ -251,7 +251,7 @@ document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var
 mq.addEventListener&&mq.addEventListener('change',sync);document.addEventListener('DOMContentLoaded',sync)})();`
 
 /** Fills in the repo's star count in the top bar, from our own JSON endpoint (cached server-side). */
-export const TOPBAR_SCRIPT = `(function(){var els=document.querySelectorAll('#gh-stars,[data-stars]');if(!els.length)return;fetch('/github/stars/varksh05/githubstar.json').then(function(r){return r.json()}).then(function(d){if(d&&d.label==='stars'&&d.message){els.forEach(function(el){el.lastChild.textContent=d.message;el.hidden=false})}}).catch(function(){})})();`
+export const TOPBAR_SCRIPT = `(function(){var els=document.querySelectorAll('#gh-stars,[data-stars]');if(!els.length)return;fetch('/github/stars/varksh05/badgely.json').then(function(r){return r.json()}).then(function(d){if(d&&d.label==='stars'&&d.message){els.forEach(function(el){el.lastChild.textContent=d.message;el.hidden=false})}}).catch(function(){})})();`
 
 export function head(title: string, description: string, css: string): string {
   return `<!doctype html>
