@@ -25,7 +25,8 @@ function notice(title: string, body: string, ok: boolean): string {
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
     : ICON_GITHUB
   return (
-    head(`${title} · Badgely.dev`, title, CSS) +
+    // One tab title for every outcome; the page heading says what happened.
+    head('Lend a token · Badgely.dev', title, CSS) +
     `<body>${topbar('home')}<main class="wrap"><section class="notice">
   <span class="mark">${mark}</span>
   <h1>${title}</h1>
