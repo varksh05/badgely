@@ -429,7 +429,7 @@ ${topbar('home')}
     <div class="thanks">
       <div>
         <p class="eyebrow">Credits</p>
-        <h2 id="thanks-heading">Built by a fan of <a class="shields-name" href="${SHIELDS_URL}" target="_blank" rel="noreferrer noopener">${ICON_SHIELDS}Shields.io</a></h2>
+        <h2 id="thanks-heading">Built on top of <a class="shields-name" href="${SHIELDS_URL}" target="_blank" rel="noreferrer noopener">${ICON_SHIELDS}Shields.io</a></h2>
         <p>Shields has served the badges on most open-source READMEs for over a decade, and Badgely.dev stands on its shoulders.
         Our routes, endpoint format, caching and GitHub token pool follow its open-source code, used under the Apache License 2.0;
         the look is our own. Need a badge we don’t have? Shields almost certainly does.</p>

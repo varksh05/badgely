@@ -250,7 +250,7 @@ export function siteFooter(): string {
     <p>MIT licensed · Made by
       <a class="foot-author" href="${AUTHOR.url}" ${ext}><img src="${AUTHOR.avatar}" alt="" width="24" height="24" loading="lazy" decoding="async">${AUTHOR.name}</a>
     </p>
-    <p>A fan of <a class="foot-shields" href="${SHIELDS_URL}" ${ext}>${ICON_SHIELDS}Shields.io</a> <span class="heart" aria-hidden="true">♥</span></p>
+    <p>Built on <a class="foot-shields" href="${SHIELDS_URL}" ${ext}>${ICON_SHIELDS}Shields.io</a> <span class="heart" aria-hidden="true">♥</span></p>
   </div>
 </div></footer>`
 }

@@ -275,7 +275,7 @@ owner revokes it is dropped automatically. ${c('/github-auth/status')} shows poo
     id: 'credits',
     title: 'Credits',
     html: `
-<p>Badgely.dev is made by a fan of <a href="https://shields.io">Shields.io</a>. Shields has served the badges on most
+<p>Badgely.dev is built on top of <a href="https://shields.io">Shields.io</a>. Shields has served the badges on most
 open-source READMEs for over a decade, and this project stands on its shoulders: the routes, the endpoint JSON format,
 the caching approach and the GitHub token pool all follow its open-source code. The token pool is ported from Shields and
 used under the Apache License 2.0 (see ${c('licenses/shields-APACHE-2.0.txt')}). The look is our own.</p>

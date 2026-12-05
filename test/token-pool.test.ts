@@ -85,6 +85,6 @@ describe('GitHub auth wiring', () => {
   })
 
   it('credits Shields on the home page', async () => {
-    expect(await (await app.request('/')).text()).toContain('Built by a fan of')
+    expect(await (await app.request('/')).text()).toContain('Built on top of')
   })
 })

@@ -54,6 +54,6 @@ TypeScript + [Hono](https://hono.dev); runs on Node, Cloudflare Workers, Vercel,
 
 ## Credits
 
-Built by a fan of [Shields.io](https://shields.io) ♥. The routes, endpoint format and GitHub token pool follow Shields' open-source code; the token pool is ported under the Apache License 2.0 ([license](licenses/shields-APACHE-2.0.txt)). Need a badge we don't have? Shields almost certainly has it, and you can [sponsor Shields](https://opencollective.com/shields).
+Built on top of [Shields.io](https://shields.io) ♥. The routes, endpoint format and GitHub token pool follow Shields' open-source code; the token pool is ported under the Apache License 2.0 ([license](licenses/shields-APACHE-2.0.txt)). Need a badge we don't have? Shields almost certainly has it, and you can [sponsor Shields](https://opencollective.com/shields).
 
 Icons: [Lucide](https://lucide.dev) (ISC) and [Hugeicons](https://hugeicons.com) (MIT). Badgely.dev is [MIT licensed](LICENSE).
